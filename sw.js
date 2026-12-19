@@ -4,7 +4,7 @@
    - NEVER touches database requests: anything that is not a plain GET to this same website
      (for example the Google Apps Script database) goes straight to the internet, untouched.
    To force every tablet to refresh its copy, change the number in CACHE below. */
-const CACHE = "kin-adventure-2";
+const CACHE = "kin-adventure-3";
 const FILES = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 

@@ -7,6 +7,7 @@
 
   VERSION LOG (newest first)
   ---------------------------------------------------------------
+  v0.63 2026-12-19  Class code: always 8 letter boxes from the start (no growing from 6 to 8) (Mr. Mushroom).
   v0.62 2026-12-19  Map after all 7 worlds: everything Chris says is a speech bubble with a tail pointing at Chris; no hover outline on Chris; the other map lines get a tail pointing at Chris too; a tapped line no longer stays on the next screen (Mr. Mushroom).
   v0.61 2026-12-19  Make your food friend: the "Silly word" tab is now "Adjective" (a describing word) (Mr. Mushroom).
   v0.60 2026-12-19  Credits (Mr. Mushroom): the first page is already full (no empty lead-in); Claude moved out of the
@@ -602,7 +603,7 @@ const SETTINGS = {
   CLASS_CODE_MAX: 8,
 
   // Survey/version tags that get attached to every saved result.
-  GAME_VERSION: "0.62",
+  GAME_VERSION: "0.63",
   // CREDITS: the translation reviewers' names go between the quotes. Empty = no Translations section
   // (v0.60: Claude's help with the translations is named in the "AI Assistance" note at the end of the credits).
   CREDITS_TRANSLATORS: "",
@@ -4563,10 +4564,10 @@ Screens.code = () => {
     },
   };
 };
-// The class code boxes: 6 boxes, growing to 8 if a longer code is typed (v0.42).
+// The class code boxes: always CLASS_CODE_MAX (8) boxes, so the row never stretches while typing (v0.63, Mr. Mushroom).
 // Only the boxes are redrawn when a key is tapped (the keyboard stays put, so taps feel instant).
 function codeBoxesHtml() {
-  const n = Math.min(SETTINGS.CLASS_CODE_MAX, Math.max(6, codeTyped.length));
+  const n = SETTINGS.CLASS_CODE_MAX;
   const left = 683 - (n * 82 - 12) / 2;
   let boxes = "";
   for (let i = 0; i < n; i++) {
