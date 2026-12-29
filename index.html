@@ -1,12 +1,25 @@
 <!DOCTYPE html>
 <!--
 =====================================================================
-  KIN NUTRITION ADVENTURE
+  KIN HEALTHY HEART ADVENTURE
   A browser game for UCLA Kids in Nutrition (KIN), grades 1-2.
   One self-contained file: open it in Chrome and play. No installs.
 
   VERSION LOG (newest first)
   ---------------------------------------------------------------
+  v0.64 2026-12-29  Mr. Mushroom's list from the full review:
+                    - No taps for 5 minutes (SETTINGS.IDLE_MINUTES) goes back to "Tap your number", so the next child
+                      can't play as the last one. Not in demo.
+                    - "I'm done" button on every world's "You did it!" page.
+                    - Starting a student over is on the DASHBOARD only (removed from the gear menu).
+                    - No "too many tries" lock on the teacher code (goes with database script v2.1).
+                    - "I'm not sure" in the quizzes and Summit Climb shows the hint and costs no stars. The question
+                      isn't counted as right on the first try, and the dashboard still lists it.
+                    - The food name in "Fruit or Vegetable?" is a plain label; every button is at least 60 px.
+                    - Spanish and French (and English) say "the" with food names, with the right gender and plural.
+                    - Map: Chris's bubble never covers a world's name; the demo banner stays visible over menus.
+                    - Results that can't be sent try again by themselves, spread out, so 30 Chromebooks don't line up;
+                      typing the class code asks again by itself for about 12 seconds when a whole class starts at once.
   v0.63 2026-12-19  Class code: always 8 letter boxes from the start (no growing from 6 to 8) (Mr. Mushroom).
   v0.62 2026-12-19  Map after all 7 worlds: everything Chris says is a speech bubble with a tail pointing at Chris; no hover outline on Chris; the other map lines get a tail pointing at Chris too; a tapped line no longer stays on the next screen (Mr. Mushroom).
   v0.61 2026-12-19  Make your food friend: the "Silly word" tab is now "Adjective" (a describing word) (Mr. Mushroom).
@@ -385,10 +398,10 @@
     1. SETTINGS        <- the only things most people ever need to edit
     2. Styles (CSS)
     3. Page layout (HTML)
-    4. TEXT            <- every word in the game, English + Spanish
-    5. Game data       <- worlds, avatar foods, silly words, extras
+    4. TEXT            <- every word in the game: English, Spanish, French
+    5. Game data       <- worlds, avatar foods, adjectives, extras
     6. Saving          <- this Chromebook's cache + the database outbox
-    7. Sound (turned off for now)
+    7. Sound effects and music (no read-aloud voice)
     8. Drawings        <- Chris, foods, map pieces (all drawn with code)
     9. Screens         <- title, login, avatar builder, map
    10. Pop-ups         <- pause, settings, grown-up code, messages
@@ -517,8 +530,8 @@ button:focus-visible{outline:5px solid #3D7CC9;outline-offset:4px}
 .key{font-size:34px}
 
 /* DEMO banner: yellow, striped, always on top */
-#demoBanner{position:absolute;left:790px;top:12px;transform:translateX(-50%);z-index:30;display:none;
-  padding:6px 18px;border:3px solid var(--ink);border-radius:14px;font-weight:700;font-size:21px;white-space:nowrap;
+#demoBanner{position:absolute;left:790px;top:10px;transform:translateX(-50%);z-index:45;display:none;   /* above the pop-ups (40), so it is always visible */
+  padding:4px 18px;border:3px solid var(--ink);border-radius:14px;font-weight:700;font-size:21px;white-space:nowrap;
   background:repeating-linear-gradient(-45deg,#FFE27A 0 16px,#F7CF4A 16px 32px);pointer-events:none}
 #demoBanner span{background:#FFE27A;padding:2px 10px;border-radius:8px}
 body.demo #demoBanner{display:block}
@@ -599,11 +612,14 @@ const SETTINGS = {
     "KIWI3":  { size: 24 },
   },
 
-  // Longest class code a child can type (the Sheet makes 6-letter codes; 8 leaves room).
+  // Longest class code a child can type (the Sheet makes codes like MANGO47, 8 characters at most).
   CLASS_CODE_MAX: 8,
 
+  // Shared Chromebooks: after this many minutes with no taps, the game goes back to "Tap your number" (0 = never).
+  IDLE_MINUTES: 5,
+
   // Survey/version tags that get attached to every saved result.
-  GAME_VERSION: "0.63",
+  GAME_VERSION: "0.64",
   // CREDITS: the translation reviewers' names go between the quotes. Empty = no Translations section
   // (v0.60: Claude's help with the translations is named in the "AI Assistance" note at the end of the credits).
   CREDITS_TRANSLATORS: "",
@@ -615,7 +631,7 @@ const SETTINGS = {
 
 /* =====================================================================
    4. TEXT  (every word in the game lives here: "en" English, "es" Spanish, "fr" French)
-   Spanish is a first draft; a native speaker reviews it in Week 11.
+   Spanish and French are first drafts; native speakers review them in the language review Sheet.
    {name} in a sentence gets filled in by the game.
    ===================================================================== */
 const TEXT = {
@@ -731,13 +747,8 @@ const TEXT = {
     teacherTitle: "Grown-ups: type the teacher code",
     teacherWrong: "That code didn't work. Please try again.",
     teacherChecking: "Checking the code...",
-    teacherLocked: "Too many tries. Please wait a few minutes, then try again.",
     teacherBusy: "The Sheet is busy. Please try again in a moment.",
     teacherOffline: "No internet right now. Please try again when the Chromebook is online.",
-    resetBtn: "Reset student #{n}'s progress", resetTitle: "Grown-ups: type the teacher code to reset",
-    resetAsk: "Erase all stars, worlds, and the food friend for student #{n}? This can't be undone.",
-    resetNote: "Why does this student need to start over? Write a short note for the KIN team.",
-    resetYes: "Yes, reset", resetDone: "Student #{n}'s progress was reset. They can make a new food friend and start again!",
     unlocked: "{world} is open! Let's go!",
     cancel: "Cancel", ok: "OK",
     aRead: "Read aloud", aMusic: "Music on or off", aSounds: "Sounds on or off", aPause: "Pause", aSettings: "Pause and settings", aBack: "Go back", aBackActivity: "Go back to the last activity", aFwdActivity: "Go forward to the next activity",
@@ -1021,7 +1032,7 @@ const TEXT = {
       buTitle: "Build Your Own Plate",
       buSay: "Let's build your own balanced plate! Pick one food for each part of the plate.",
       buPick: { f: "Pick a fruit", v: "Pick a vegetable", g: "Pick a grain", p: "Pick a protein" },
-      buAdded: "{food} is on your plate!",
+      buAdded: { strawberry: "The strawberry is on your plate!", apple: "The apple is on your plate!", banana: "The banana is on your plate!", broccoli: "The broccoli is on your plate!", carrot: "The carrot is on your plate!", pepper: "The pepper is on your plate!", breadW: "The whole grain bread is on your plate!", riceW: "The brown rice is on your plate!", pastaW: "The whole grain pasta is on your plate!", fish: "The fish is on your plate!", egg: "The egg is on your plate!", tofu: "The tofu is on your plate!" },
       water: "Water", active: "Stay Active", treat: "Small treat?",
       buWater: "Water goes with every meal!", buActive: "Move your body every day!",
       buTreat: "Moderation! A little treat fits on a balanced day.",
@@ -1184,7 +1195,8 @@ const TEXT = {
       twOf: "Pair {n} of 5", dailyMax: "Daily Max: 5",
       twRight: "That's right! {food} has {n} sugar cubes of added sugar.",
       twMore: "That's more than the Daily Max!",
-      twHint: "Look at the towers! {food} is taller. It has more added sugar.",
+      foodThe: { granola: "The granola bar", chocbar: "The chocolate bar", sports: "The sports drink", soda: "The soda", lemonade: "The lemonade" },   // used in twRight and twHint
+      twHint: "Look at the towers! {food} has the taller tower. It has more added sugar.",
       twDone: "Sodas and sports drinks have the most added sugar! Try adding fruit to your water instead!",
       cubes: "{n} cubes",
       hdTitle: "Sugar Hold",
@@ -1205,6 +1217,7 @@ const TEXT = {
       wtTitle: "Fruit Water",
       wtSay: "Let's make fruit water! Tap the fruit to drop it in the water.",
       fruits: { orange: "Orange", kiwi: "Kiwi", strawberry: "Strawberry", watermelon: "Watermelon", lemon: "Lemon", mint: "Mint" },
+      fruitThe: { orange: "The orange", kiwi: "The kiwi", strawberry: "The strawberry", watermelon: "The watermelon", lemon: "The lemon", mint: "The mint" },   // used in wtAdd
       wtAdd: "{fruit} goes in! Natural sugar makes water taste yummy.",
       wtDone: "You can flavor your water with natural sugars! Get creative! You can even freeze fruit chunks to make your own homemade candy!",
       question: "Question {n} of 5", notSure: "I'm not sure",
@@ -1427,13 +1440,8 @@ const TEXT = {
     teacherTitle: "Adultos: escriban el código del maestro",
     teacherWrong: "Ese código no funcionó. Inténtenlo otra vez.",
     teacherChecking: "Revisando el código...",
-    teacherLocked: "Demasiados intentos. Esperen unos minutos y vuelvan a intentarlo.",
     teacherBusy: "La hoja está ocupada. Inténtenlo otra vez en un momento.",
     teacherOffline: "No hay internet ahora. Inténtenlo otra vez cuando la Chromebook esté en línea.",
-    resetBtn: "Borrar el progreso del número {n}", resetTitle: "Adultos: escriban el código del maestro para borrar",
-    resetAsk: "¿Borrar todas las estrellas, los mundos y el amigo de comida del número {n}? No se puede deshacer.",
-    resetNote: "¿Por qué necesita empezar otra vez? Escriba una nota corta para el equipo de KIN.",
-    resetYes: "Sí, borrar", resetDone: "Se borró el progreso del número {n}. ¡Puede hacer un nuevo amigo de comida y empezar otra vez!",
     unlocked: "¡{world} está abierto! ¡Vamos!",
     cancel: "Cancelar", ok: "OK",
     aRead: "Leer en voz alta", aMusic: "Música sí o no", aSounds: "Sonidos sí o no", aPause: "Pausa", aSettings: "Pausa y ajustes", aBack: "Regresar", aBackActivity: "Regresar a la actividad anterior", aFwdActivity: "Ir a la siguiente actividad",
@@ -1717,7 +1725,7 @@ const TEXT = {
       buTitle: "Arma tu propio plato",
       buSay: "¡Armemos tu propio plato balanceado! Escoge una comida para cada parte del plato.",
       buPick: { f: "Escoge una fruta", v: "Escoge una verdura", g: "Escoge un grano", p: "Escoge una proteína" },
-      buAdded: "¡{food} ya está en tu plato!",
+      buAdded: { strawberry: "¡La fresa ya está en tu plato!", apple: "¡La manzana ya está en tu plato!", banana: "¡El plátano ya está en tu plato!", broccoli: "¡El brócoli ya está en tu plato!", carrot: "¡La zanahoria ya está en tu plato!", pepper: "¡El pimiento ya está en tu plato!", breadW: "¡El pan integral ya está en tu plato!", riceW: "¡El arroz integral ya está en tu plato!", pastaW: "¡La pasta integral ya está en tu plato!", fish: "¡El pescado ya está en tu plato!", egg: "¡El huevo ya está en tu plato!", tofu: "¡El tofu ya está en tu plato!" },
       water: "Agua", active: "¡A moverse!", treat: "¿Un antojito?",
       buWater: "¡El agua va con cada comida!", buActive: "¡Mueve tu cuerpo todos los días!",
       buTreat: "¡Moderación! Un antojito pequeño cabe en un día balanceado.",
@@ -1880,7 +1888,8 @@ const TEXT = {
       twOf: "Pareja {n} de 5", dailyMax: "Máximo diario: 5",
       twRight: "¡Correcto! {food} tiene {n} cubos de azúcar añadido.",
       twMore: "¡Eso es más que el máximo diario!",
-      twHint: "¡Mira las torres! {food} es más alta. Tiene más azúcar añadido.",
+      foodThe: { granola: "La barra de granola", chocbar: "La barra de chocolate", sports: "La bebida deportiva", soda: "El refresco", lemonade: "La limonada" },
+      twHint: "¡Mira las torres! {food} tiene la torre más alta. Tiene más azúcar añadido.",
       twDone: "¡Los refrescos y las bebidas deportivas tienen la mayor cantidad de azúcar añadido! ¡Mejor ponle fruta a tu agua!",
       cubes: "{n} cubos",
       hdTitle: "¡A cargar el azúcar!",
@@ -1901,7 +1910,8 @@ const TEXT = {
       wtTitle: "Agua con fruta",
       wtSay: "¡Hagamos agua con fruta! Toca la fruta para echarla al agua.",
       fruits: { orange: "Naranja", kiwi: "Kiwi", strawberry: "Fresa", watermelon: "Sandía", lemon: "Limón", mint: "Menta" },
-      wtAdd: "¡{fruit} al agua! El azúcar natural le da un sabor rico al agua.",
+      fruitThe: { orange: "La naranja", kiwi: "El kiwi", strawberry: "La fresa", watermelon: "La sandía", lemon: "El limón", mint: "La menta" },
+      wtAdd: "¡{fruit} va al agua! El azúcar natural le da un sabor rico al agua.",
       wtDone: "¡Puedes darle sabor a tu agua con azúcares naturales! ¡Usa tu imaginación! ¡Hasta puedes congelar trocitos de fruta para hacer tus propios dulces!",
       question: "Pregunta {n} de 5", notSure: "No sé",
       quizTry: "¡Intentemos otra vez!",
@@ -2169,15 +2179,8 @@ const TEXT = {
     "teacherTitle": "Adultes : écrivez le code de l'enseignant",
     "teacherWrong": "Ce code n'a pas marché. Veuillez réessayer.",
     "teacherChecking": "Vérification du code...",
-    "teacherLocked": "Trop d'essais. Attendez quelques minutes, puis réessayez.",
     "teacherBusy": "La feuille de calcul est occupée. Réessayez dans un moment.",
     "teacherOffline": "Pas d'internet pour l'instant. Réessayez quand le Chromebook est en ligne.",
-    "resetBtn": "Recommencer l'élève n° {n}",
-    "resetTitle": "Adultes : écrivez le code de l'enseignant pour recommencer",
-    "resetAsk": "Effacer toutes les étoiles, les mondes et l'ami aliment de l'élève n° {n} ? On ne peut pas revenir en arrière.",
-    "resetNote": "Pourquoi cet élève doit-il recommencer ? Écrivez une courte note pour l'équipe KIN.",
-    "resetYes": "Oui, recommencer",
-    "resetDone": "L'élève n° {n} recommence à zéro. Cet élève peut créer un nouvel ami aliment et recommencer !",
     "unlocked": "{world} est ouvert ! Allons-y !",
     "cancel": "Annuler",
     "ok": "OK",
@@ -2976,7 +2979,7 @@ const TEXT = {
         "g": "Choisis un grain",
         "p": "Choisis une protéine"
       },
-      "buAdded": "{food} est dans ton assiette !",
+      "buAdded": { strawberry: "La fraise est dans ton assiette !", apple: "La pomme est dans ton assiette !", banana: "La banane est dans ton assiette !", broccoli: "Le brocoli est dans ton assiette !", carrot: "La carotte est dans ton assiette !", pepper: "Le poivron est dans ton assiette !", breadW: "Le pain complet est dans ton assiette !", riceW: "Le riz complet est dans ton assiette !", pastaW: "Les pâtes complètes sont dans ton assiette !", fish: "Le poisson est dans ton assiette !", egg: "L'œuf est dans ton assiette !", tofu: "Le tofu est dans ton assiette !" },
       "water": "Eau",
       "active": "Reste actif",
       "treat": "Une petite gâterie ?",
@@ -3107,7 +3110,7 @@ const TEXT = {
       },
       "canteen": "{n} gouttes sur 5",
       "dropLine": "Plouf ! {n} gouttes dans la gourde. Continue !",
-      "silly": "C'est rigolo ! Une {thing} ne va pas dans notre gourde. Touche les gouttes d'eau !",
+      "silly": "C'est rigolo ! Ça ne va pas dans notre gourde. Touche les gouttes d'eau !",
       "names": {
         "tuna": "Thon",
         "chips": "Chips",
@@ -3463,7 +3466,8 @@ const TEXT = {
       "dailyMax": "Maximum par jour : 5",
       "twRight": "Oui ! {food} a {n} morceaux de sucre ajouté.",
       "twMore": "C'est plus que le maximum par jour !",
-      "twHint": "Regarde les tours ! {food} est plus haut. Il a plus de sucre ajouté.",
+      "foodThe": { granola: "La barre de céréales", chocbar: "La barre de chocolat", sports: "La boisson pour sportifs", soda: "Le soda", lemonade: "La limonade" },
+      "twHint": "Regarde les tours ! {food} a la tour la plus haute. Il y a plus de sucre ajouté.",
       "twDone": "Les sodas et les boissons pour sportifs ont le plus de sucre ajouté ! Essaie plutôt de mettre des fruits dans ton eau !",
       "cubes": "{n} morceaux",
       "hdTitle": "Porte le sucre",
@@ -3506,6 +3510,7 @@ const TEXT = {
         "lemon": "Citron",
         "mint": "Menthe"
       },
+      "fruitThe": { orange: "L'orange", kiwi: "Le kiwi", strawberry: "La fraise", watermelon: "La pastèque", lemon: "Le citron", mint: "La menthe" },
       "wtAdd": "{fruit} plonge dedans ! Le sucre naturel donne bon goût à l'eau.",
       "wtDone": "Tu peux donner du goût à ton eau avec des sucres naturels ! Sois créatif ! Tu peux même congeler des morceaux de fruits pour faire tes propres bonbons maison !",
       "question": "Question {n} sur 5",
@@ -3919,8 +3924,8 @@ const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;",
 /* =====================================================================
    6. SAVING
    - The DATABASE (Google Sheet) is the real home of every child's progress.
-     It isn't set up yet, so for now everything is kept on this Chromebook
-     and results wait in an "outbox" until SETTINGS.DATABASE_URL is filled in.
+     This Chromebook keeps a copy, and results wait in an "outbox" here until the
+     Sheet says they are saved (so nothing is lost if the internet drops).
    - DEMO MODE never saves: every function below checks Game.demo first.
    - Kids never see an error: every save is wrapped so failures are silent.
    ===================================================================== */
@@ -3995,12 +4000,14 @@ const Store = {
       Store.set("outbox", (Store.get("outbox") || []).filter(r => !ids.has(r.id)));
       return outbox.length > batch.length;
     }
-    if (answer && DB.isBusy(answer)) {        // the Sheet is busy: try again in 5, 10, 20... seconds (max 60)
-      const wait = Math.min(60000, 5000 * Math.pow(2, Store.busyTries++)) + Math.random() * 2000;
+    // Busy, or no answer (Google turns some away when a whole class saves at once): try again in about 5, 10, 20...
+    // seconds (60 at most). The random part spreads 30 Chromebooks out, so they don't all come back together (v0.64).
+    if (navigator.onLine) {
+      const wait = Math.min(60000, 5000 * Math.pow(2, Math.min(Store.busyTries++, 4))) * (.6 + Math.random() * .8);
       clearTimeout(Store.retryTimer);
       Store.retryTimer = setTimeout(() => { Store.retryTimer = null; Store.sync(); }, wait);
     }
-    return false;                             // offline or blocked: try again later, silently
+    return false;                             // offline: sent when the internet is back, silently
   },
 };
 window.addEventListener("online", () => Store.sync());
@@ -4020,6 +4027,16 @@ const DB = {
     const answer = await DB.post({ action: "class", classCode: code }, ms);
     return answer && answer.ok ? answer : null;
   },
+  // For the class code screen: when 30 Chromebooks ask at once, Google can turn a few away. So no answer means
+  // "ask again by itself" for about 12 seconds while the child sees "Let me check...". Offline, it answers right away (v0.64).
+  async askPatiently(code) {
+    const start = Date.now(); let a = await DB.ask(code, 10000);
+    while (!a && navigator.onLine && Screens.name === "code" && !Store.get("info." + code) && Date.now() - start < 12000) {
+      await new Promise(r => setTimeout(r, 1000 + Math.random() * 2000));
+      a = await DB.ask(code, 10000);
+    }
+    return a;
+  },
   // Sends one request to the database script. Returns its answer, or null (offline, too slow, or blocked).
   async post(body, ms) {
     if (!SETTINGS.DATABASE_URL || !navigator.onLine) return null;
@@ -4035,10 +4052,10 @@ const DB = {
   isBusy(a) { return !!a && (a.busy === true || /busy/i.test(String(a.result || a.status || a.error || ""))); },
   /* GROWN-UP CODES (v0.42): the teacher code is checked by the database script (v1.8), never here.
      job "open":  { world: 1-7 }               opens that world for the whole class
-     job "reset": { student, note }            starts one student over (the note goes to the Log tab)
+     (Starting a student over is on the dashboard only since v0.64.)
      Request:  { action: "teacher", job, classCode, teacherCode, id, ... }
      Answer:   { ok: true, result: "ok", open?: [world numbers], resetAt? }
-               or result "wrong" / "locked" / "busy" (ok false).
+               or result "wrong" / "busy" (ok false). Scripts before v2.1 can also say "locked".
      Returns one word for the game: "ok", "wrong", "locked", "busy", or "offline". */
   async grownUp(job, teacherCode, extra) {
     const id = "g" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
@@ -4586,7 +4603,7 @@ async function submitCode() {
     // Ask the Sheet. A slow answer shows "Let me check..." so kids know something is happening.
     codeChecking = true;
     const slow = setTimeout(() => { if (Screens.name === "code") message(t("codeChecking"), "think"); }, 700);
-    const srv = await DB.ask(code);
+    const srv = await DB.askPatiently(code);
     clearTimeout(slow); codeChecking = false;
     if (Screens.name !== "code") return;          // the child went back meanwhile
     closeOverlay();
@@ -4626,7 +4643,7 @@ Screens.number = () => {
     html: `${notebookDiv(150, 110, 1066, 630)}${backBtn()}
       <div class="h1" style="top:160px;font-size:54px">${esc(t("tapNumber"))}${sayBtn()}</div>
       <div class="btn" style="left:950px;top:140px;height:50px;font-size:22px;pointer-events:none;box-shadow:none">${esc(t("classLabel", { code: Game.classCode }))}</div>
-      <button class="btn" data-act="notMine" style="left:960px;top:200px;height:44px;font-size:18px;box-shadow:0 4px 0 var(--shadow)">${esc(t("notMyClass"))}</button>
+      <button class="btn" data-act="notMine" style="left:960px;top:198px;height:60px;font-size:18px;box-shadow:0 4px 0 var(--shadow)">${esc(t("notMyClass"))}</button>
       ${stepper(1)}${tiles}`,
     acts: {
       back() { show("title"); },
@@ -4805,7 +4822,7 @@ function summitReady7(data) {
 let mapBubbleShown = false;
 // v0.62 (Mr. Mushroom): after all 7 worlds Chris stands by the tree; his words sit to his left with a tail pointing at him.
 // "bottom" keeps the tail beside Chris's face however many lines the bubble has.
-const MAP_SAY7 = "left:670px;bottom:200px;width:246px;padding-right:18px;--by:16px";
+const MAP_SAY7 = "left:722px;bottom:200px;width:192px;padding:12px 14px;line-height:1.2;--by:16px";
 Screens.map = () => {
   const data = Store.classData(Game.classCode);
   const me = (data.progress[Game.student] || { worlds: {} }).worlds;
@@ -4863,17 +4880,22 @@ Screens.map = () => {
   // name tag, so Chris stands beside the world instead and stays fully on screen (Mr. Mushroom, v0.19).
   // All 7 worlds finished (Mr. Mushroom, v0.28): Chris waves beside the Healthy Heart Tree and says thank you.
   const allSeven = !Game.demo && WORLDS.every((x, i) => done(i));
-  const high = !allSeven && w.y - 135 < 110, cx = allSeven ? 890 : high ? w.x + 64 : w.x + 40, cy = allSeven ? 480 : high ? 112 : w.y - 135;
+  // In demo, and while the class waits for the teacher to open a world, there is no one world to point at, so
+  // Chris and the bubble use that open space beside the tree too (v0.64).
+  const beside = allSeven || Game.demo || (allOpenDone && !done(6));
+  const high = !beside && w.y - 135 < 110, cx = beside ? 890 : high ? w.x + 64 : w.x + 40, cy = beside ? 480 : next === 0 ? 468 : high ? 112 : w.y - 135;
   const sayTop = high ? 110 : Math.max(w.y - 210, 110);   // v0.62: top of Chris's bubble; its tail points left at his face
+  // Where Chris's bubble goes, so it never covers a world's name (v0.64). Worlds 3, 4 and 7 have open space on the right.
+  const spot = beside ? null : { 0: { x: 280, y: 468, w: 285 }, 1: { x: 196, y: 470, w: 212, tail: "side" }, 4: { x: 366, y: 34, w: 176, tail: "down" }, 5: { x: 378, y: 14, w: 164 } }[next];
   const allThree = WORLDS.every((x, i) => ((me[i + 1] && me[i + 1].stars) || 0) >= 3);   // v0.57: every world has 3 stars?
   const bubbleText = allSeven ? t(allThree ? "thanksAll" : "thanksReplay") : Game.demo ? t("pickAny") : !openPlay.length ? t("lockedSay") : allOpenDone ? (done(6) ? t("allDone") : t("mapWait")) : WORLDS.some((x, i) => done(i)) ? t("nextStop", { world: worldName(next) }) : t("startHere", { world: worldName(next) });   // Mr. Mushroom (v0.30): the very first stop
   return {
     bg: "lime", say: bubbleText,
     html: `<svg style="position:absolute;left:0;top:0" width="1366" height="768" viewBox="0 0 1366 768">${road}${islands}${tree}
         <g data-act="plate" style="cursor:pointer" role="button" aria-label="${esc(t("myPlate"))}">${plate}</g></svg>
-      ${chrisSvg("wave", cx, cy, allSeven ? 170 : 150)}
+      ${chrisSvg("wave", cx, cy, beside ? 170 : 150)}
       ${allSeven ? `<button data-act="chrisTalk" aria-label="Chris" style="position:absolute;left:${cx - 10}px;top:${cy - 10}px;width:150px;height:190px;border:0;border-radius:40px;background:transparent;cursor:pointer;padding:0"></button>` : ""}
-      <div id="mapSay" class="bubble${allSeven ? " tail-side" : " tail-left fade"}" style="${allSeven ? MAP_SAY7 + ";font-size:20px" : `left:${Math.min(cx + (high ? 130 : 100), 1366 - 330)}px;top:${sayTop}px;--ty:${Math.max(18, cy + 36 - sayTop)}px;width:300px;font-size:22px;padding-right:20px`}">${esc(bubbleText)}
+      <div id="mapSay" class="bubble${allSeven ? " tail-side" : beside ? " tail-side fade" : spot && spot.tail ? (spot.tail === "side" ? " tail-side fade" : " fade") : " tail-left fade"}" style="${beside ? MAP_SAY7 + (bubbleText.length > 80 ? ";font-size:17px" : ";font-size:20px") : spot ? `left:${spot.x}px;top:${spot.y}px;--ty:${Math.max(14, cy + 36 - spot.y)}px;--by:80px;width:${spot.w}px;font-size:${bubbleText.length > 60 ? 17 : 20}px;line-height:1.18;padding:10px 12px` : `left:${Math.min(cx + (high ? 130 : 100), 1366 - 330)}px;top:${sayTop}px;--ty:${Math.max(18, cy + 36 - sayTop)}px;width:300px;font-size:22px;padding-right:20px`}">${esc(bubbleText)}
         <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn green" data-act="okSay" style="position:static;min-width:100px;height:60px;font-size:26px">${esc(t("ok"))}</button></div></div>
       <button class="btn" data-act="avatar" style="left:24px;top:24px;width:330px;height:80px;justify-content:flex-start;padding-left:8px;border-radius:40px;background:${CREAM}" aria-label="${esc(avatarName(av))}">
         <span style="width:64px;height:64px;border-radius:50%;background:#fff;border:2.5px solid ${INK};display:flex;align-items:center;justify-content:center;flex:none">${avatarSvg(av, 54)}</span>
@@ -4894,7 +4916,7 @@ Screens.map = () => {
         const old = document.getElementById("mapSay"); if (old) old.remove();
         mapCheer = mapCheer % 8 + 1; sfx.tap();
         const line = t("cheer" + mapCheer), b = document.createElement("div");
-        b.id = "mapSay"; b.className = "bubble tail-side fade"; b.style.cssText = MAP_SAY7 + ";font-size:22px";
+        b.id = "mapSay"; b.className = "bubble tail-side fade"; b.style.cssText = MAP_SAY7 + ";font-size:20px";
         b.textContent = line; document.getElementById("screen").appendChild(b); speak(line);
       },   // Mr. Mushroom (v0.22): close Chris's bubble right away
       tree() { treeOverlay(); },
@@ -5020,7 +5042,7 @@ function lockedWorld(i) {
 let teacherTyped = "";
 // A grown-up code pad (QWERTY keys + numbers). onCode(code) gets the typed code; it may be async
 // (asking the database script). While it works, OK shows "Checking..." and extra taps do nothing.
-// onCode returns nothing when it's done, or a message key (teacherWrong, teacherLocked...) to show on the pad.
+// onCode returns nothing when it's done, or a message key (teacherWrong, teacherBusy...) to show on the pad.
 let padBusy = false;
 function codePad(titleKey, onCode, firstMessage) {
   const rows = QWERTY_ROWS;
@@ -5063,7 +5085,7 @@ function codePad(titleKey, onCode, firstMessage) {
   };
 }
 // Messages for each answer from the database script.
-const GROWN_UP_MSG = { wrong: "teacherWrong", locked: "teacherLocked", busy: "teacherBusy", offline: "teacherOffline" };
+const GROWN_UP_MSG = { wrong: "teacherWrong", locked: "teacherBusy", busy: "teacherBusy", offline: "teacherOffline" };
 function teacherCode(worldIndex) {
   const code0 = Game.classCode;
   codePad("teacherTitle", async code => {
@@ -5081,56 +5103,6 @@ function teacherCode(worldIndex) {
     message(t("unlocked", { world: worldName(worldIndex) }), "cheer");
   });
 }
-// Reset one student (Mr. Mushroom, v0.31): Settings > Reset, then the TEACHER code (v0.42), then a note and
-// "Are you sure?". The database script checks the code and starts the student over everywhere;
-// only then is this Chromebook's copy erased. The class's open worlds stay.
-function resetStudent(keepNote, firstMessage) {
-  const n = Game.student;
-  codePad("resetTitle", code => {
-    if (!DB.on()) return "teacherOffline";
-    if (keepNote) return sendReset(n, code, keepNote);       // wrong code last time: the note is kept
-    resetNoteScreen(n, code);
-  }, firstMessage);
-}
-function resetNoteScreen(n, code) {
-  {   // (kept as a block so the drawing code below stays as it was in v0.41)
-    // A short note is required before the reset (Mr. Mushroom, Nov 17 2026): it goes to the Sheet's Log tab.
-    openOverlay(`${notebookDiv(283, 150, 800, 480)}${chrisSvg("think", 320, 230, 300)}
-      <div style="position:absolute;left:560px;top:190px;width:480px;font-size:26px;font-weight:600;line-height:1.3;color:${BROWN}">${esc(t("resetAsk", { n }))}</div>
-      <label for="resetNote" style="position:absolute;left:560px;top:320px;width:480px;font-size:20px;font-weight:600;line-height:1.25;color:${BROWN}">${esc(t("resetNote"))}</label>
-      <textarea id="resetNote" data-clean="300" maxlength="300" style="position:absolute;left:560px;top:380px;width:480px;height:100px;box-sizing:border-box;font:inherit;font-size:20px;padding:8px 12px;border:3px solid ${INK};border-radius:14px;resize:none"
-        oninput="var b=document.getElementById('resetYesBtn');b.disabled=this.value.trim().length<3;b.style.opacity=b.disabled?.45:1"></textarea>
-      <button class="btn" data-act="no" style="left:560px;top:510px;width:200px;height:76px;font-size:28px">${esc(t("cancel"))}</button>
-      <button class="btn orange" id="resetYesBtn" data-act="yes" disabled style="left:790px;top:510px;width:240px;height:76px;font-size:28px;opacity:.45">${esc(t("resetYes"))}</button>`, {
-        no: closeOverlay,
-        async yes() {
-          if (padBusy) return;                                  // already sending: repeat taps do nothing
-          const box = document.getElementById("resetNote"), note = box ? cleanTyped(box.value, 300).trim() : "";
-          if (note.length < 3) { if (box) box.focus(); return; }
-          const btn = document.getElementById("resetYesBtn"); if (btn) { btn.disabled = true; btn.style.opacity = .45; btn.textContent = t("teacherChecking"); }
-          padBusy = true;
-          const msg = await sendReset(n, code, note);
-          padBusy = false;
-          if (msg) resetStudent(note, msg);   // back to the code pad with the message (the note is kept)
-        },
-      });
-  }
-}
-// Sends the reset to the database script. Returns nothing when done, or a message key.
-async function sendReset(n, code, note) {
-  const cls = Game.classCode;
-  // Send this student's waiting results first, so they can't bring old stars back after the reset.
-  if ((Store.get("outbox") || []).some(r => r.classCode === cls && r.student === n)) await Store.sync();
-  const r = await DB.grownUp("reset", code, { student: n, note });
-  if (r.word !== "ok") return GROWN_UP_MSG[r.word];
-  const d = Store.classData(cls);
-  delete d.progress[n]; delete d.avatars[n]; kcForget(cls, n);
-  if (r.answer && r.answer.resetAt) d.resetSeen[n] = r.answer.resetAt;   // so the next news from the Sheet doesn't erase it again
-  Store.saveClassData(cls, d);
-  closeOverlay(); sfx.yes(); show("number");
-  message(t("resetDone", { n }), "wave");
-}
-
 function plateOverlay() {
   const data = Store.classData(Game.classCode), me = (data.progress[Game.student] || { worlds: {} }).worlds;
   const earned = new Set(); WORLDS.forEach(w => { if (me[w.id] && me[w.id].stars) (PLATE_REWARDS[w.id] || []).forEach(p => earned.add(p)); });
@@ -5179,8 +5151,30 @@ function treeTipShow(i, how) {
 }
 
 // One menu for pausing AND settings (Mr. Mushroom, v0.33): the gear button pauses the game and shows
-// Keep playing, Go to map (inside a world), and the grown-up options (language, reset one student).
+// Keep playing, Go to map (inside a world), and the grown-up options (language).
 // "I'm done" (in the gear menu since v0.34): the student signs off and the next kid picks their number.
+// The buttons at the bottom of every world's "You did it!" page. "I'm done" signs the child off (v0.64).
+function endBtns(color) {
+  return `<button class="btn ${color}" data-act="map" style="left:340px;top:622px;width:180px;height:80px;font-size:32px">${esc(w1t("map"))}</button>
+        <button class="btn" data-act="again" style="left:536px;top:622px;width:260px;height:80px;font-size:28px">↻ ${esc(w1t("playAgain"))}</button>
+        <button class="btn" data-act="imDone" style="left:812px;top:622px;width:260px;height:80px;font-size:32px;background:#BDE8FA">👋 ${esc(t("imDone"))}</button>`;
+}
+/* Shared Chromebooks (Mr. Mushroom, v0.64): after SETTINGS.IDLE_MINUTES with no taps, keys, or mouse moves, the game goes
+   back to "Tap your number", so the next child can't play as the last one. Everything finished is already saved.
+   It compares clock times (not just a timer), so it also works when a Chromebook was closed and wakes up later:
+   the first touch then only signs the last child off. Never in demo, and never before a number is picked. */
+const Idle = {
+  last: Date.now(),
+  expired() { return !Game.demo && !!Game.student && SETTINGS.IDLE_MINUTES > 0 && Date.now() - Idle.last > SETTINGS.IDLE_MINUTES * 60000; },
+  signOut() { Idle.last = Date.now(); Turn.wasPaused = false; imDone(); },
+  touch(e) {
+    if (Idle.expired()) { Idle.signOut(); e.stopImmediatePropagation(); if (e.cancelable && e.type !== "wheel") e.preventDefault(); return; }
+    Idle.last = Date.now();
+  },
+};
+["pointerdown", "pointermove", "keydown", "click", "wheel"].forEach(k => window.addEventListener(k, Idle.touch, { capture: true, passive: k === "wheel" }));
+setInterval(() => { if (Idle.expired()) Idle.signOut(); }, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Idle.expired()) Idle.signOut(); });
 function imDone() {
   closeOverlay(); speak(t("byeSay"));
   Game.student = null;
@@ -5190,10 +5184,8 @@ function settingsOverlay() {
   stopSpeaking(); Game.paused = true;
   const signedIn = !!Game.student && !["title", "code", "number"].includes(Screens.name);
   const inWorld = ["world1", "world2", "world3", "world4", "world5", "world6", "world7", "treeStart", "plateEnd"].includes(Screens.name);
-  // Reset shows once a student is playing (not in demo, not before a number is picked).
-  const canReset = !Game.demo && Game.classCode && Game.student && !["title", "code", "number"].includes(Screens.name);
   const kidBtns = [inWorld && ["toMap", w1t("goMap")], signedIn && ["imDone", "👋 " + t("imDone")]].filter(Boolean);
-  const draw = () => openOverlay(`${notebookDiv(283, 46, 800, 712)}${chrisSvg("sleep", 320, 160, 250, "")}
+  const draw = () => openOverlay(`${notebookDiv(283, 60, 800, 650)}${chrisSvg("sleep", 320, 160, 250, "")}
     <div class="h1" style="left:560px;right:auto;width:480px;top:105px;font-size:52px">${esc(t("paused"))}</div>
     <button class="btn green" data-act="close" style="left:600px;top:${kidBtns.length ? 178 : 220}px;width:400px;height:84px;font-size:32px">${esc(t("keepPlaying"))}</button>
     ${kidBtns.map(([act, label], k) => `<button class="btn" data-act="${act}" style="left:600px;top:${(kidBtns.length === 1 ? 290 : 278) + k * 76}px;width:400px;height:66px;font-size:28px">${esc(label)}</button>`).join("")}
@@ -5204,14 +5196,12 @@ function settingsOverlay() {
       <button data-act="lang" data-arg="en" style="flex:1;border:0;font-size:24px;font-weight:600;background:${Game.lang === "en" ? ORANGE : "#fff"};color:${Game.lang === "en" ? "#fff" : INK}">English</button>
       <button data-act="lang" data-arg="es" style="flex:1;border:0;border-left:3px solid ${INK};font-size:24px;font-weight:600;background:${Game.lang === "es" ? ORANGE : "#fff"};color:${Game.lang === "es" ? "#fff" : INK}">Español</button>
       <button data-act="lang" data-arg="fr" style="flex:1;border:0;border-left:3px solid ${INK};font-size:24px;font-weight:600;background:${Game.lang === "fr" ? ORANGE : "#fff"};color:${Game.lang === "fr" ? "#fff" : INK}">Français</button></div>
-    ${canReset ? `<button class="btn" data-act="reset" style="left:330px;top:600px;width:600px;height:66px;font-size:24px;background:#F2E2B8">↺ ${esc(t("resetBtn", { n: Game.student }))}</button>` : ""}
-    <button class="btn" data-act="credits" style="left:330px;top:680px;width:230px;height:60px;font-size:24px;background:#fff">${esc(t("creditsBtn"))}</button>
-    <button class="btn" data-act="feedback" style="left:580px;top:680px;width:350px;height:60px;font-size:24px;background:#fff">${esc(t("feedbackBtn"))}</button>
-    <div style="position:absolute;left:960px;top:702px;font-size:16px;color:#6E6250">v${SETTINGS.GAME_VERSION}</div>`, {
+    <button class="btn" data-act="credits" style="left:330px;top:606px;width:230px;height:66px;font-size:24px;background:#fff">${esc(t("creditsBtn"))}</button>
+    <button class="btn" data-act="feedback" style="left:580px;top:606px;width:350px;height:66px;font-size:24px;background:#fff">${esc(t("feedbackBtn"))}</button>
+    <div style="position:absolute;left:960px;top:630px;font-size:16px;color:#6E6250">v${SETTINGS.GAME_VERSION}</div>`, {
       lang: c => { setLanguage(c); draw(); },
       credits: creditsOverlay,
       feedback: () => feedbackOverlay(),
-      reset: resetStudent,
       close: closeOverlay,
       toMap: () => { closeOverlay(); show("map"); },
       imDone,
@@ -5564,7 +5554,7 @@ const W1 = {
   reset() {
     Object.assign(W1, { stage: "intro", catchState: null, sortIndex: 0, sortOrder: null, sortMistakes: 0, sortMissed: [],
       saltTaps: 0, gainIndex: 0, gainShowing: false, gainFirstTry: true, sortFirstTry: true, busy: false, gainMistakes: 0, gainMissed: [], gainMeter: 0.6,
-      quizIndex: 0, quizMistakes: 0, quizMissed: [], quizFirstTry: true, quizStars: 0, lastLine: "",
+      quizIndex: 0, quizMistakes: 0, quizUnsure: 0, quizAsked: -1, quizMissed: [], quizFirstTry: true, quizStars: 0, lastLine: "",
       quizOrder: quizOrders() });
   },
 };
@@ -5608,9 +5598,20 @@ function pauseNextGo() {
 function after(ms, fn) { setTimeout(() => { if (Game.paused) after(300, fn); else fn(); }, ms); }
 
 // Save one finished activity: first-try score, best score, attempts, stars, and every miss.
-function recordActivity(activity, total, mistakes, missed, world = 1) {
+// A quiz answer that wasn't right (Worlds 1-6). "I'm not sure" shows the hint and costs no stars (Mr. Mushroom, v0.64):
+// it is still written down, and the question doesn't count as right on the first try. A wrong pick after it is a normal miss.
+function quizMiss(W, n, answer) {
+  const notSure = answer === "I'm not sure", asked = W.quizAsked === n;
+  if (notSure && asked) return;                       // tapped again: already written down
+  W.quizMissed.push({ item: "q" + (n + 1), answer, firstTry: W.quizFirstTry });
+  if (notSure) { if (W.quizFirstTry) { W.quizAsked = n; W.quizUnsure++; } return; }
+  if (W.quizFirstTry) { W.quizMistakes++; if (asked) W.quizUnsure--; }
+  W.quizFirstTry = false;
+}
+// unsure = questions where the child tapped "I'm not sure" and then got it right: less score, same stars.
+function recordActivity(activity, total, mistakes, missed, world = 1, unsure = 0) {
   // Summit Climb (World 7) has 18 questions, so it allows a few more misses for each star (v0.46: 3 stars <= 3 misses, 2 stars <= 6)
-  const score = Math.max(0, total - mistakes), stars = activity === "summitClimb" ? (mistakes <= 3 ? 3 : mistakes <= 6 ? 2 : 1) : starsFor(mistakes);
+  const score = Math.max(0, total - mistakes - unsure), stars = activity === "summitClimb" ? (mistakes <= 3 ? 3 : mistakes <= 6 ? 2 : 1) : starsFor(mistakes);
   const data = Store.classData(Game.classCode);
   const p = data.progress[Game.student] = data.progress[Game.student] || { worlds: {} };
   const w = p.worlds[world] = p.worlds[world] || { stars: 0, activities: {} };
@@ -5844,7 +5845,7 @@ const W1_STAGES = {
         ${cards}
         <button class="tile" data-act="pick" data-arg="notSure" style="left:1100px;top:360px;width:130px;height:170px;border-radius:65px">
           <span style="font-size:64px;color:${ORANGE};font-weight:700;line-height:1">?</span><span style="font-size:19px;line-height:1.1;padding:0 6px">${esc(w1t("notSure"))}</span></button>
-        ${w1Chris(W1.quizFirstTry ? "wave" : "think", 20, 470, 230)}
+        ${w1Chris(W1.quizFirstTry && W1.quizAsked !== n ? "wave" : "think", 20, 470, 230)}
         ${W1.lastLine ? w1Bubble(W1.lastLine, 230, 600, 600, "tail-none") : `<div id="w1say"></div>`}`,
       acts: {
         sayLabel(k) { speak(Q.a[Number(k)]); },
@@ -5856,13 +5857,11 @@ const W1_STAGES = {
             speak(w1t("quizRight"));
             waitForNext(() => Screens.name === "world1" && W1.stage === "quiz" && W1.quizIndex === n + 1, () => { W1.busy = false; if (n === 4) { plateAdded = false; show("plateEnd", { w: 1 }); } else show("world1", null, true); }, 1500);   // Mr. Mushroom: My Plate comes before the stars; Next button (v0.36)
             const c = document.getElementById("w1chris"); if (c) c.innerHTML = chris("cheer"); markRight(k);
-            if (n === 4) W1.quizStars = recordActivity("quiz", 5, W1.quizMistakes, W1.quizMissed);
+            if (n === 4) W1.quizStars = recordActivity("quiz", 5, W1.quizMistakes, W1.quizMissed, 1, W1.quizUnsure);
           } else {
             sfx.soft();
-            if (W1.quizFirstTry) W1.quizMistakes++;
-            W1.quizMissed.push({ item: "q" + (n + 1), answer, firstTry: W1.quizFirstTry });
-            W1.quizFirstTry = false;
-            W1.lastLine = w1t("quizTry") + " " + Q.hint; show("world1", null, true); speak(W1.lastLine);
+            quizMiss(W1, n, answer);
+            W1.lastLine = (k === "notSure" ? "" : w1t("quizTry") + " ") + Q.hint; show("world1", null, true); speak(W1.lastLine);
           }
         },
       },
@@ -5885,11 +5884,11 @@ const W1_STAGES = {
             ${cupSvg(-110, -40, 40, 56, .85)}</g>
         </svg>
         <div style="position:absolute;left:330px;top:560px;width:700px;text-align:center;font-size:26px;font-weight:600;color:${BROWN}">${esc(w1t("strongSmart"))}</div>
-        <button class="btn orange" data-act="map" style="left:470px;top:620px;width:200px;height:80px;font-size:32px">${esc(w1t("map"))}</button>
-        <button class="btn" data-act="again" style="left:700px;top:620px;width:260px;height:80px;font-size:30px">↻ ${esc(w1t("playAgain"))}</button>
+        ${endBtns("orange")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w1t("joke"), 20, 150, 300)}`,
       acts: {
+        imDone,
         map() { show("map"); },
         again() { sfx.tap(); treeAdded = false; show("treeStart", { w: 1 }); },
       },
@@ -6117,7 +6116,7 @@ const W2 = {
       fvIndex: 0, fvShowing: false, fvFirstTry: true, fvMistakes: 0, fvMissed: [],
       rbIndex: 0, rbFirstTry: true, rbMistakes: 0, rbMissed: [],
       mysOpen: {},
-      quizIndex: 0, quizMistakes: 0, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders(),
+      quizIndex: 0, quizMistakes: 0, quizUnsure: 0, quizAsked: -1, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders(),
       fvItems: shuffle([["mango", "F"], ["carrot", "V"], ["avocado", "F"], ["strawberry", "F"], ["broccoli", "V"], ["apple", "F"], ["lettuce", "V"], ["sweetpotato", "V"]]),
       rbItems: shuffle([["strawberry", "red"], ["banana", "yellow"], ["broccoli", "green"], ["grapes", "purple"], ["carrot", "orange"], ["blueberries", "blue"],
                         ["apple", "red"], ["corn", "yellow"], ["eggplant", "purple"], ["lettuce", "green"], ["orange", "orange"]]),
@@ -6209,7 +6208,7 @@ const W2_STAGES = {
         <svg style="position:absolute;left:0;top:0;pointer-events:none" width="1366" height="768">
           <rect x="440" y="206" width="486" height="300" rx="40" fill="#C4925A"/><rect x="440" y="200" width="486" height="300" rx="40" fill="#D9A86A" stroke="${INK}" stroke-width="4"/><circle cx="890" cy="236" r="12" fill="#C5E08F" stroke="${INK}" stroke-width="3"/>
           ${board}</svg>
-        ${cur ? `<button class="tile" data-act="name" aria-label="${esc(w2t("foodNames")[cur[0]])}" style="left:560px;top:446px;width:246px;height:46px;font-size:24px;font-weight:600;border-radius:23px">${esc(w2t("foodNames")[cur[0]])}</button>
+        ${cur ? `<div style="position:absolute;left:460px;width:446px;top:450px;text-align:center;font-size:28px;font-weight:700;color:${INK};pointer-events:none">${esc(w2t("foodNames")[cur[0]])}</div>
           <div class="btn" style="left:1050px;top:220px;height:60px;font-size:24px;pointer-events:none;box-shadow:none;background:${CREAM}">${esc(w2t("foodOf").replace("{n}", i + 1))}</div>` : ""}
         ${cur && !W2.fvShowing ? `<button class="btn" data-act="ans" data-arg="F" style="left:300px;top:600px;width:360px;height:110px;font-size:38px">${fruitIcon}${esc(w2t("fruit"))}</button>
           <button class="btn" data-act="ans" data-arg="V" style="left:706px;top:600px;width:360px;height:110px;font-size:38px">${vegIcon}${esc(w2t("veg"))}</button>` : ""}
@@ -6217,7 +6216,6 @@ const W2_STAGES = {
         ${w1Bubble(W2.lastLine || (done ? w2t("fvDone") : w2t("fvSay")), 990, 320, 350, "tail-none")}
         ${done ? nextBtn(w2t("next"), 600, 610) : ""}`,
       acts: {
-        name() { speak(w2t("foodNames")[cur[0]]); },
         ans(a) {
           if (W2.fvShowing || !cur) return;
           if (a === cur[1]) {
@@ -6362,7 +6360,7 @@ const W2_STAGES = {
         ${cards}
         <button class="tile" data-act="pick" data-arg="notSure" style="left:1100px;top:360px;width:130px;height:170px;border-radius:65px">
           <span style="font-size:64px;color:${ORANGE};font-weight:700;line-height:1">?</span><span style="font-size:19px;line-height:1.1;padding:0 6px">${esc(w2t("notSure"))}</span></button>
-        ${w1Chris(W2.quizFirstTry ? "wave" : "think", 20, 470, 230)}
+        ${w1Chris(W2.quizFirstTry && W2.quizAsked !== n ? "wave" : "think", 20, 470, 230)}
         ${W2.lastLine ? w1Bubble(W2.lastLine, 230, 600, 600, "tail-none") : `<div id="w1say"></div>`}`,
       acts: {
         sayLabel(k) { speak(Q.a[Number(k)]); },
@@ -6374,13 +6372,11 @@ const W2_STAGES = {
             speak(w2t("quizRight"));
             waitForNext(() => Screens.name === "world2" && W2.stage === "quiz" && W2.quizIndex === n + 1, () => { W2.busy = false; if (n === 4) { plateAdded = false; show("plateEnd", { w: 2 }); } else show("world2", null, true); }, 1500);   // Mr. Mushroom: My Plate comes before the stars; Next button (v0.36)
             const c = document.getElementById("w1chris"); if (c) c.innerHTML = chris("cheer"); markRight(k);
-            if (n === 4) W2.quizStars = recordActivity("quiz", 5, W2.quizMistakes, W2.quizMissed, 2);
+            if (n === 4) W2.quizStars = recordActivity("quiz", 5, W2.quizMistakes, W2.quizMissed, 2, W2.quizUnsure);
           } else {
             sfx.soft();
-            if (W2.quizFirstTry) W2.quizMistakes++;
-            W2.quizMissed.push({ item: "q" + (n + 1), answer, firstTry: W2.quizFirstTry });
-            W2.quizFirstTry = false;
-            W2.lastLine = w2t("quizTry") + " " + Q.hint; show("world2", null, true); speak(W2.lastLine);
+            quizMiss(W2, n, answer);
+            W2.lastLine = (k === "notSure" ? "" : w2t("quizTry") + " ") + Q.hint; show("world2", null, true); speak(W2.lastLine);
           }
         },
       },
@@ -6404,11 +6400,11 @@ const W2_STAGES = {
         </svg>
         <div style="position:absolute;left:520px;top:450px;width:340px;text-align:left;font-size:24px;font-weight:600;color:${BROWN}">${esc(w2t("halfPlate"))}</div>
         <div style="position:absolute;left:330px;top:560px;width:700px;text-align:center;font-size:24px;font-weight:600;color:${BROWN}">${esc(w2t("challenge"))}</div>
-        <button class="btn orange" data-act="map" style="left:470px;top:620px;width:200px;height:80px;font-size:32px">${esc(w2t("map"))}</button>
-        <button class="btn" data-act="again" style="left:700px;top:620px;width:260px;height:80px;font-size:30px">↻ ${esc(w2t("playAgain"))}</button>
+        ${endBtns("orange")}
         ${w1Chris("chop", 40, 400, 290)}
         ${w1Bubble(w2t("joke"), 20, 150, 300)}`,
       acts: {
+        imDone,
         map() { show("map"); },
         again() { sfx.tap(); treeAdded = false; show("treeStart", { w: 2 }); },
       },
@@ -6759,7 +6755,7 @@ const W3 = {
       prItems: shuffle([["egg", "A"], ["yogurt", "A"], ["chicken", "A"], ["fish", "A"], ["tuna", "A"], ["bean", "P"], ["nuts", "P"], ["tofu", "P"], ["quinoa", "P"], ["hummus", "P"]]),
       dyIndex: 0, dyShowing: false, dyFirstTry: true, dyMistakes: 0, dyMissed: [], dyFlip: mixedSides(4),
       mt: null,
-      quizIndex: 0, quizMistakes: 0, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
+      quizIndex: 0, quizMistakes: 0, quizUnsure: 0, quizAsked: -1, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
   },
 };
 const W3_STAGES_ORDER = ["intro", "shell", "spot", "protein", "day", "match", "quiz"];
@@ -7090,7 +7086,7 @@ const W3_STAGES = {
         ${cards}
         <button class="tile" data-act="pick" data-arg="notSure" style="left:1100px;top:360px;width:130px;height:170px;border-radius:65px">
           <span style="font-size:64px;color:${ORANGE};font-weight:700;line-height:1">?</span><span style="font-size:19px;line-height:1.1;padding:0 6px">${esc(w3t("notSure"))}</span></button>
-        ${w1Chris(W3.quizFirstTry ? "wave" : "think", 20, 470, 230)}
+        ${w1Chris(W3.quizFirstTry && W3.quizAsked !== n ? "wave" : "think", 20, 470, 230)}
         ${W3.lastLine ? w1Bubble(W3.lastLine, 230, 600, 600, "tail-none") : `<div id="w1say"></div>`}`,
       acts: {
         pick(k) {
@@ -7100,13 +7096,11 @@ const W3_STAGES = {
             sfx.yes(); W3.quizIndex++; W3.quizFirstTry = true; W3.lastLine = ""; W3.busy = true;
             waitForNext(() => Screens.name === "world3" && W3.stage === "quiz" && W3.quizIndex === n + 1, () => { W3.busy = false; if (n === 4) { plateAdded = false; show("plateEnd", { w: 3 }); } else show("world3", null, true); }, 1500);   // Mr. Mushroom: My Plate comes before the stars; Next button (v0.36)
             const c = document.getElementById("w1chris"); if (c) c.innerHTML = chris("cheer"); markRight(k);
-            if (n === 4) W3.quizStars = recordActivity("quiz", 5, W3.quizMistakes, W3.quizMissed, 3);
+            if (n === 4) W3.quizStars = recordActivity("quiz", 5, W3.quizMistakes, W3.quizMissed, 3, W3.quizUnsure);
           } else {
             sfx.soft();
-            if (W3.quizFirstTry) W3.quizMistakes++;
-            W3.quizMissed.push({ item: "q" + (n + 1), answer, firstTry: W3.quizFirstTry });
-            W3.quizFirstTry = false;
-            W3.lastLine = w3t("quizTry") + " " + Q.hint; show("world3", null, true);
+            quizMiss(W3, n, answer);
+            W3.lastLine = (k === "notSure" ? "" : w3t("quizTry") + " ") + Q.hint; show("world3", null, true);
           }
         },
       },
@@ -7131,11 +7125,11 @@ const W3_STAGES = {
         </svg>
         <div style="position:absolute;left:520px;top:440px;width:340px;text-align:left;font-size:24px;font-weight:600;color:${BROWN}">${esc(w3t("halfPlate"))}</div>
         <div style="position:absolute;left:330px;top:556px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w3t("challenge"))}</div>
-        <button class="btn orange" data-act="map" style="left:470px;top:626px;width:200px;height:80px;font-size:32px">${esc(w3t("map"))}</button>
-        <button class="btn" data-act="again" style="left:700px;top:626px;width:260px;height:80px;font-size:30px">↻ ${esc(w3t("playAgain"))}</button>
+        ${endBtns("orange")}
         ${w1Chris("chop", 40, 400, 290)}
         ${w1Bubble(w3t("joke"), 20, 150, 300)}`,
       acts: {
+        imDone,
         map() { show("map"); },
         again() { treeAdded = false; show("treeStart", { w: 3 }); },
       },
@@ -7312,7 +7306,7 @@ const W4 = {
       gdOrder: shuffle(GARDEN.map(g => g[0])), gdDone: {}, gdSel: null, gdFirstTry: {}, gdMistakes: 0, gdMissed: [],
       ckIndex: 0, ckShowing: false, ckFirstTry: true, ckMistakes: 0, ckMissed: [],
       cdItems: shuffle(COOK_ORDER.slice()), cdIndex: 0, cdShowing: false, cdFirstTry: true, cdMistakes: 0, cdMissed: [], cdChoices: [],
-      quizIndex: 0, quizMistakes: 0, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
+      quizIndex: 0, quizMistakes: 0, quizUnsure: 0, quizAsked: -1, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
     // each "What Cooked It?" food gets its right answer + 2 other ways to cook, in a random order
     W4.cdChoices = W4.cdItems.map(m => shuffle([m, ...shuffle(COOK_ORDER.filter(x => x !== m)).slice(0, 2)]));
   },
@@ -7675,7 +7669,7 @@ const W4_STAGES = {
         ${cards}
         <button class="tile" data-act="pick" data-arg="notSure" style="left:1100px;top:360px;width:130px;height:170px;border-radius:65px">
           <span style="font-size:64px;color:${AVO_GREEN};font-weight:700;line-height:1">?</span><span style="font-size:19px;line-height:1.1;padding:0 6px">${esc(w4t("notSure"))}</span></button>
-        ${w1Chris(W4.quizFirstTry ? "wave" : "think", 20, 470, 230)}
+        ${w1Chris(W4.quizFirstTry && W4.quizAsked !== n ? "wave" : "think", 20, 470, 230)}
         ${W4.lastLine ? w1Bubble(W4.lastLine, 230, 600, 600, "tail-none") : `<div id="w1say"></div>`}`,
       acts: {
         pick(k) {
@@ -7685,13 +7679,11 @@ const W4_STAGES = {
             sfx.yes(); W4.quizIndex++; W4.quizFirstTry = true; W4.lastLine = ""; W4.busy = true;
             waitForNext(() => Screens.name === "world4" && W4.stage === "quiz" && W4.quizIndex === n + 1, () => { W4.busy = false; if (n === 4) { plateAdded = false; show("plateEnd", { w: 4 }); } else show("world4", null, true); }, 1500);   // Mr. Mushroom: My Plate comes before the stars; Next button (v0.36)
             const c = document.getElementById("w1chris"); if (c) c.innerHTML = chris("cheer"); markRight(k);
-            if (n === 4) W4.quizStars = recordActivity("quiz", 5, W4.quizMistakes, W4.quizMissed, 4);
+            if (n === 4) W4.quizStars = recordActivity("quiz", 5, W4.quizMistakes, W4.quizMissed, 4, W4.quizUnsure);
           } else {
             sfx.soft();
-            if (W4.quizFirstTry) W4.quizMistakes++;
-            W4.quizMissed.push({ item: "q" + (n + 1), answer, firstTry: W4.quizFirstTry });
-            W4.quizFirstTry = false;
-            W4.lastLine = w4t("quizTry") + " " + Q.hint; show("world4", null, true);
+            quizMiss(W4, n, answer);
+            W4.lastLine = (k === "notSure" ? "" : w4t("quizTry") + " ") + Q.hint; show("world4", null, true);
           }
         },
       },
@@ -7717,11 +7709,11 @@ const W4_STAGES = {
         </svg>
         <div style="position:absolute;left:540px;top:440px;width:330px;text-align:left;font-size:24px;font-weight:600;color:${BROWN}">${esc(w4t("plateLine"))}</div>
         <div style="position:absolute;left:330px;top:550px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w4t("challenge"))}</div>
-        <button class="btn green" data-act="map" style="left:470px;top:626px;width:200px;height:80px;font-size:32px">${esc(w4t("map"))}</button>
-        <button class="btn" data-act="again" style="left:700px;top:626px;width:260px;height:80px;font-size:30px">↻ ${esc(w4t("playAgain"))}</button>
+        ${endBtns("green")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w4t("joke"), 20, 150, 300)}`,
       acts: {
+        imDone,
         map() { show("map"); },
         again() { treeAdded = false; show("treeStart", { w: 4 }); },
       },
@@ -7925,7 +7917,7 @@ const W5 = {
       twIntro: true, twQueue: TW_PAIRS.map((p, k) => ({ pair: shuffle(p.slice()), k, retry: false })), twIndex: 0, twShowing: false, twPicked: null, twMistakes: 0, twMissed: [],
       hdStep: 0, hdCubes: 0, hdDessert: {}, hdLap: "", hdPick: undefined, hdNew: 0, hdFrom: 0, hdOrder: HD_TIMES.map(tm => tm === "dessert" ? [0, 1] : shuffle([0, 1])),
       wtIn: [],
-      quizIndex: 0, quizMistakes: 0, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
+      quizIndex: 0, quizMistakes: 0, quizUnsure: 0, quizAsked: -1, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
   },
 };
 const W5_STAGES_ORDER = ["intro", "factory", "sort", "label", "towers", "hold", "water", "quiz"];
@@ -8097,7 +8089,7 @@ const W5_STAGES = {
       const [food, total, added] = LB_ROUNDS[r][k], x = findLine ? 500 : 300 + pos * 410, right = W5.lbShowing && added > 0;
       cards += `<button class="tile" data-act="pick" data-arg="${k}" aria-label="${esc(w5t("names")[food])}" style="left:${x}px;top:170px;width:370px;height:440px;gap:6px;${right ? `border:6px solid ${INK};` : ""}${findLine || W5.lbShowing ? "pointer-events:none;" : ""}">
           <span style="font-size:26px;font-weight:700">${esc(w5t("names")[food])}</span>${art5(food, 110)}${nutLabel(total, added, !findLine)}${right ? checkBadge : ""}</button>`;
-      if (findLine) cards += `<button class="btn" data-act="line" aria-label="${esc(w5t("lbAdded").replace("{g}", added))}" style="left:${x + 46}px;top:${413}px;width:290px;height:52px;background:transparent;border:4px dashed ${ADD_BERRY};box-shadow:none;border-radius:26px"></button>`;
+      if (findLine) cards += `<button class="btn" data-act="line" aria-label="${esc(w5t("lbAdded").replace("{g}", added))}" style="left:${x + 46}px;top:${413}px;width:290px;height:64px;padding:0;background:transparent;border:0;box-shadow:none"><span style="width:100%;height:49px;box-sizing:border-box;border:4px dashed ${ADD_BERRY};border-radius:26px"></span></button>`;
     });
     return {
       say: line,
@@ -8130,8 +8122,9 @@ const W5_STAGES = {
         const st0 = document.getElementById("stage").getBoundingClientRect(), k = st0.width / 1366;
         const lines = document.querySelectorAll("#screen .lbAdded"), rings = document.querySelectorAll('#screen [data-act="line"]');
         rings.forEach((b, j) => { const r = lines[j] && lines[j].getBoundingClientRect(); if (!r) return;
-          b.style.left = ((r.left - st0.left) / k - 12) + "px"; b.style.top = ((r.top - st0.top) / k - 10) + "px";
-          b.style.width = (r.width / k + 24) + "px"; b.style.height = (r.height / k + 20) + "px"; });
+          const w = r.width / k + 24, h = r.height / k + 20, H = Math.max(64, h);   // the ring fits the line; the tap area is at least 60 px tall (v0.64)
+          b.style.left = ((r.left - st0.left) / k - 12) + "px"; b.style.top = ((r.top + r.height / 2 - st0.top) / k - H / 2) + "px";
+          b.style.width = w + "px"; b.style.height = H + "px"; b.firstElementChild.style.height = h + "px"; });
       },
     };
   },
@@ -8191,11 +8184,11 @@ const W5_STAGES = {
           W5.twShowing = true;
           if (f === more) {
             sfx.yes(); W5.twPicked = "right";
-            W5.lastLine = w5t("twRight").replace("{food}", w5t("names")[f]).replace("{n}", TW_CUBES[f]) + (TW_CUBES[f] > 5 ? " " + w5t("twMore") : "");
+            W5.lastLine = w5t("twRight").replace("{food}", w5t("foodThe")[f]).replace("{n}", TW_CUBES[f]) + (TW_CUBES[f] > 5 ? " " + w5t("twMore") : "");
           } else {
             sfx.soft(); W5.twPicked = "wrong";
             if (!q.retry) { W5.twMistakes++; W5.twMissed.push({ item: q.pair.join("/"), answer: f }); }   // v0.57: not asked again
-            W5.lastLine = w5t("twHint").replace("{food}", w5t("names")[more]);
+            W5.lastLine = w5t("twHint").replace("{food}", w5t("foodThe")[more]);
           }
           show("world5", null, true);
           holdThenNext(() => Screens.name === "world5" && W5.stage === "towers" && W5.twIndex === idx, () => {
@@ -8297,7 +8290,7 @@ const W5_STAGES = {
         fruit(f) {
           if (W5.wtIn.includes(f)) return;
           sfx.yes(); W5.wtIn.push(f);
-          W5.lastLine = W5.wtIn.length >= 3 ? w5t("wtDone") : w5t("wtAdd").replace("{fruit}", w5t("fruits")[f]);
+          W5.lastLine = W5.wtIn.length >= 3 ? w5t("wtDone") : w5t("wtAdd").replace("{fruit}", w5t("fruitThe")[f]);
           show("world5", null, true);
         },
         next() { goStage5("quiz"); },
@@ -8325,7 +8318,7 @@ const W5_STAGES = {
         ${cards}
         <button class="tile" data-act="pick" data-arg="notSure" style="left:1100px;top:360px;width:130px;height:170px;border-radius:65px">
           <span style="font-size:64px;color:${CHERRY_RED};font-weight:700;line-height:1">?</span><span style="font-size:19px;line-height:1.1;padding:0 6px">${esc(w5t("notSure"))}</span></button>
-        ${w1Chris(W5.quizFirstTry ? "wave" : "think", 20, 470, 230)}
+        ${w1Chris(W5.quizFirstTry && W5.quizAsked !== n ? "wave" : "think", 20, 470, 230)}
         ${W5.lastLine ? w1Bubble(W5.lastLine, 230, 600, 600, "tail-none") : `<div id="w1say"></div>`}`,
       acts: {
         pick(k) {
@@ -8335,13 +8328,11 @@ const W5_STAGES = {
             sfx.yes(); W5.quizIndex++; W5.quizFirstTry = true; W5.lastLine = ""; W5.busy = true;
             waitForNext(() => Screens.name === "world5" && W5.stage === "quiz" && W5.quizIndex === n + 1, () => { W5.busy = false; if (n === 4) { plateAdded = false; show("plateEnd", { w: 5 }); } else show("world5", null, true); }, 1500);   // Mr. Mushroom: My Plate comes before the stars; Next button (v0.36)
             const c = document.getElementById("w1chris"); if (c) c.innerHTML = chris("cheer"); markRight(k);
-            if (n === 4) W5.quizStars = recordActivity("quiz", 5, W5.quizMistakes, W5.quizMissed, 5);
+            if (n === 4) W5.quizStars = recordActivity("quiz", 5, W5.quizMistakes, W5.quizMissed, 5, W5.quizUnsure);
           } else {
             sfx.soft();
-            if (W5.quizFirstTry) W5.quizMistakes++;
-            W5.quizMissed.push({ item: "q" + (n + 1), answer, firstTry: W5.quizFirstTry });
-            W5.quizFirstTry = false;
-            W5.lastLine = w5t("quizTry") + " " + Q.hint; show("world5", null, true);
+            quizMiss(W5, n, answer);
+            W5.lastLine = (k === "notSure" ? "" : w5t("quizTry") + " ") + Q.hint; show("world5", null, true);
           }
         },
       },
@@ -8362,11 +8353,11 @@ const W5_STAGES = {
         </svg>
         <div style="position:absolute;left:560px;top:415px;width:330px;text-align:center;font-size:24px;font-weight:600;color:${BROWN}">${esc(w5t("plateLine"))}</div>
         <div style="position:absolute;left:330px;top:530px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w5t("challenge"))}</div>
-        <button class="btn green" data-act="map" style="left:470px;top:626px;width:200px;height:80px;font-size:32px">${esc(w5t("map"))}</button>
-        <button class="btn" data-act="again" style="left:700px;top:626px;width:260px;height:80px;font-size:30px">↻ ${esc(w5t("playAgain"))}</button>
+        ${endBtns("green")}
         ${w1Chris("dream", 40, 400, 290)}
         ${w1Bubble(w5t("joke"), 20, 150, 300)}`,
       acts: {
+        imDone,
         map() { show("map"); },
         again() { treeAdded = false; show("treeStart", { w: 5 }); },
       },
@@ -8539,7 +8530,7 @@ const W6 = {
       lbStep: 0, lbAsk: false, lbGo: false,
       htRound: 0, htShowing: false, htFirstTry: true, htMistakes: 0, htMissed: [],
       buFoods: {}, buActive: "f", buWater: false, buMove: false, buTreat: "",
-      quizIndex: 0, quizMistakes: 0, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
+      quizIndex: 0, quizMistakes: 0, quizUnsure: 0, quizAsked: -1, quizMissed: [], quizFirstTry: true, quizStars: 0, quizOrder: quizOrders() });
   },
 };
 const W6_STAGES_ORDER = ["intro", "just", "corners", "bridge", "label", "hunt", "build", "quiz"];
@@ -8813,7 +8804,7 @@ const W6_STAGES = {
     LB_STEP_ROWS.slice(0, s).forEach((rows, k) => rows.forEach(r => rings[r] = STEP_COLORS[k]));
     const steps = w6t("steps").map((label, k) => {
       const isDone = k < s, isNext = k === s;
-      return `<button class="btn" data-act="step" data-arg="${k}" style="left:800px;top:${222 + k * 64}px;width:300px;height:56px;font-size:${label.length > 22 ? 18 : 21}px;justify-content:flex-start;padding:0 16px;border-radius:28px;
+      return `<button class="btn" data-act="step" data-arg="${k}" style="left:800px;top:${214 + k * 68}px;width:300px;height:60px;font-size:${label.length > 22 ? 18 : 21}px;justify-content:flex-start;padding:0 16px;border-radius:28px;
         background:${isDone ? STEP_COLORS[k] : "#fff"};color:${isDone ? STEP_TEXT[k] : INK};border:${isNext ? 5 : 3}px solid ${isNext ? STEP_COLORS[k] : INK};${isDone || ask ? "pointer-events:none;box-shadow:none;" : ""}${!isDone && !isNext ? "opacity:.6;" : ""}">
         ${esc(label)}${isDone ? `<span style="margin-left:auto;font-size:22px">✓</span>` : ""}</button>`;
     }).join("");
@@ -8928,8 +8919,8 @@ const W6_STAGES = {
           sfx.yes(); W6.buFoods[act] = f;
           const nextOpen = BU_ORDER.find(k => !W6.buFoods[k]);
           if (nextOpen) W6.buActive = nextOpen;
-          W6.lastLine = BU_ORDER.every(k => W6.buFoods[k]) ? w6t("buAdded").replace("{food}", w6t("names")[f]) + " " + w6t("buDone")
-            : w6t("buAdded").replace("{food}", w6t("names")[f]);
+          W6.lastLine = BU_ORDER.every(k => W6.buFoods[k]) ? w6t("buAdded")[f] + " " + w6t("buDone")
+            : w6t("buAdded")[f];
           show("world6", null, true);
         },
         water() { W6.buWater = !W6.buWater; if (W6.buWater) sfx.yes(); W6.lastLine = W6.buWater ? w6t("buWater") : ""; show("world6", null, true); },
@@ -8960,7 +8951,7 @@ const W6_STAGES = {
         ${n === 4 ? svgLayer(platePic6("noProtein", 225, 250, 58)) : ""}${cards}
         <button class="tile" data-act="pick" data-arg="notSure" style="left:1100px;top:360px;width:130px;height:170px;border-radius:65px">
           <span style="font-size:64px;color:${HOT_PINK};font-weight:700;line-height:1">?</span><span style="font-size:19px;line-height:1.1;padding:0 6px">${esc(w6t("notSure"))}</span></button>
-        ${w1Chris(W6.quizFirstTry ? "wave" : "think", 20, 470, 230)}
+        ${w1Chris(W6.quizFirstTry && W6.quizAsked !== n ? "wave" : "think", 20, 470, 230)}
         ${W6.lastLine ? w1Bubble(W6.lastLine, 230, 600, 600, "tail-none") : `<div id="w1say"></div>`}`,
       acts: {
         pick(k) {
@@ -8970,13 +8961,11 @@ const W6_STAGES = {
             sfx.yes(); W6.quizIndex++; W6.quizFirstTry = true; W6.lastLine = ""; W6.busy = true;
             waitForNext(() => Screens.name === "world6" && W6.stage === "quiz" && W6.quizIndex === n + 1, () => { W6.busy = false; if (n === 4) { plateAdded = false; show("plateEnd", { w: 6 }); } else show("world6", null, true); }, 1500);   // Mr. Mushroom: My Plate comes before the stars; Next button (v0.36)
             const c = document.getElementById("w1chris"); if (c) c.innerHTML = chris("cheer"); markRight(k);
-            if (n === 4) W6.quizStars = recordActivity("quiz", 5, W6.quizMistakes, W6.quizMissed, 6);
+            if (n === 4) W6.quizStars = recordActivity("quiz", 5, W6.quizMistakes, W6.quizMissed, 6, W6.quizUnsure);
           } else {
             sfx.soft();
-            if (W6.quizFirstTry) W6.quizMistakes++;
-            W6.quizMissed.push({ item: "q" + (n + 1), answer, firstTry: W6.quizFirstTry });
-            W6.quizFirstTry = false;
-            W6.lastLine = w6t("quizTry") + " " + Q.hint; show("world6", null, true);
+            quizMiss(W6, n, answer);
+            W6.lastLine = (k === "notSure" ? "" : w6t("quizTry") + " ") + Q.hint; show("world6", null, true);
           }
         },
       },
@@ -8997,11 +8986,11 @@ const W6_STAGES = {
         </svg>
         <div style="position:absolute;left:530px;top:400px;width:310px;text-align:center;font-size:24px;font-weight:600;color:${BROWN}">${esc(w6t("plateLine"))}</div>
         <div style="position:absolute;left:330px;top:520px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w6t("challenge"))}</div>
-        <button class="btn green" data-act="map" style="left:470px;top:626px;width:200px;height:80px;font-size:32px">${esc(w6t("map"))}</button>
-        <button class="btn" data-act="again" style="left:700px;top:626px;width:260px;height:80px;font-size:30px">↻ ${esc(w6t("playAgain"))}</button>
+        ${endBtns("green")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w6t("joke"), 20, 150, 300)}`,
       acts: {
+        imDone,
         map() { show("map"); },
         again() { treeAdded = false; show("treeStart", { w: 6 }); },
       },
@@ -9111,7 +9100,7 @@ const W7 = {
     Object.assign(W7, { stage: "intro", lastLine: "", busy: false,
       heartTaps: 0, brainTapped: false,
       reviewed: {},
-      camp: 0, round: 0, view: "mountain", showing: false, firstTry: true, mistakes: 0, missed: [], hearts: 0, wrong: "",
+      camp: 0, round: 0, view: "mountain", showing: false, firstTry: true, mistakes: 0, unsure: 0, asked: "", missed: [], hearts: 0, wrong: "",
       dropsLeft: [], dropsGot: 0, orders: CAMPS7.map(c => c.rounds.map(() => shuffle([0, 1, 2]))),
       dropOrder: shuffle(DROP_SPOTS7.map((_, i) => i)), stars: 0,
       pledged: 0,
@@ -9369,11 +9358,11 @@ const W7_STAGES = {
         </svg>
         <div style="position:absolute;left:330px;top:410px;width:560px;text-align:center;font-size:26px;font-weight:700;color:${BROWN}">${esc(w7t("treeLine"))}</div>
         <div style="position:absolute;left:330px;top:490px;width:560px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w7t("challenge"))}</div>
-        <button class="btn green" data-act="map" style="left:470px;top:626px;width:200px;height:80px;font-size:32px">${esc(w7t("map"))}</button>
-        <button class="btn" data-act="again" style="left:700px;top:626px;width:260px;height:80px;font-size:30px">↻ ${esc(w7t("playAgain"))}</button>
+        ${endBtns("green")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w7t("joke"), 20, 150, 300)}`,
       acts: {
+        imDone,
         map() { show("map"); },
         again() { treeAdded = false; show("treeStart", { w: 7 }); },
       },
@@ -9439,7 +9428,7 @@ function climbMountain7() {
       start() { sfx.tap(); W7.view = "round"; W7.round = 0; W7.firstTry = true; W7.showing = false; W7.lastLine = ""; startRound7(); show("world7"); },
       next() {
         if (!top) return;
-        W7.stars = recordActivity("summitClimb", 18, W7.mistakes, W7.missed, 7);
+        W7.stars = recordActivity("summitClimb", 18, W7.mistakes, W7.missed, 7, W7.unsure);
         goStage7("pledge");
       },
     },
@@ -9492,7 +9481,7 @@ function climbRound7() {
   return {
     say: line,
     html: `${notebookDiv(120, 130, 1126, 600)}${pill}${q}${body}${notSure}
-      ${w1Chris(W7.showing ? "cheer" : W7.firstTry ? "wave" : "think", 10, 500, 210)}
+      ${w1Chris(W7.showing ? "cheer" : W7.firstTry && W7.asked !== c + "-" + r ? "wave" : "think", 10, 500, 210)}
       ${W7.lastLine ? w1Bubble(W7.lastLine, 210, 610, 820, "tail-none") : `<div id="w1say"></div>`}`,
     acts: {
       pick(k) {
@@ -9535,9 +9524,14 @@ function right7() {
 function wrong7(answer) {
   const c = W7.camp, r = W7.round;
   sfx.soft();
-  if (W7.firstTry) { W7.mistakes++; W7.missed.push({ item: CAMPS7[c].id + (r + 1), answer }); }
-  W7.firstTry = false;
-  W7.lastLine = w7t("tryAgain") + " " + w7t("rounds")[c][r].hint; show("world7", null, true);
+  const notSure = answer === "I'm not sure", q = c + "-" + r;      // "I'm not sure" costs no stars (see quizMiss)
+  if (W7.firstTry && !(notSure && W7.asked === q)) {
+    W7.missed.push({ item: CAMPS7[c].id + (r + 1), answer });
+    if (notSure) { W7.asked = q; W7.unsure++; }
+    else { W7.mistakes++; if (W7.asked === q) W7.unsure--; }
+  }
+  if (!notSure) W7.firstTry = false;
+  W7.lastLine = (notSure ? "" : w7t("tryAgain") + " ") + w7t("rounds")[c][r].hint; show("world7", null, true);
 }
 
 // The gold heart sticker World 7 adds to My Plate (drawn in a box from -60 to 60).
