@@ -7,6 +7,8 @@
 
   VERSION LOG (newest first)
   ---------------------------------------------------------------
+  v0.67 2026-12-29  Sneaky Sugar Detective (Mr. Mushroom): the question "Which one has sneaky added sugar?" is now a big
+                    orange banner at the top, above the two foods, in all 3 rounds (lbQ). Chris's box keeps only the clue.
   v0.66 2026-12-29  Credits (Mr. Mushroom): when the credits reach the end, the Play/Pause button turns into "Restart",
                     which jumps back to the top and rolls the credits again (credRoll.ended, credBtn).
   v0.65 2026-12-29  "You did it!" pages (Mr. Mushroom):
@@ -630,7 +632,7 @@ const SETTINGS = {
   IDLE_MINUTES: 5,
 
   // Survey/version tags that get attached to every saved result.
-  GAME_VERSION: "0.66",
+  GAME_VERSION: "0.67",
   // CREDITS: the translation reviewers' names go between the quotes. Empty = no Translations section
   // (v0.60: Claude's help with the translations is named in the "AI Assistance" note at the end of the credits).
   CREDITS_TRANSLATORS: "",
@@ -1192,8 +1194,9 @@ const TEXT = {
       srDone: "Great job! What do all the natural sugar foods have in common? They're all whole fruits! Fruits are GO foods we can eat every day.",
       lbTitle: "Sneaky Sugar Detective",
       lbSay: "Added sugars are really good at being sneaky! Let's find them on the label. Tap the Added Sugars line!",
-      lbFound: "You found it! Total sugars include natural AND added sugars. Added Sugars is right below. Which one has sneaky added sugar?",
-      lbAsk: "Look at the Added Sugars line. Which one has sneaky added sugar?",
+      lbFound: "You found it! Total sugars include natural AND added sugars. Added Sugars is right below.",
+      lbQ: "Which one has sneaky added sugar?",
+      lbAsk: "Look at the Added Sugars line on both labels.",
       lbRound: "Round {n} of 3",
       lbFacts: "Nutrition Facts", lbTotal: "Total Sugars {g}g", lbAdded: "Added Sugars {g}g",
       lbRight: [ "Sneaky! The strawberry yogurt has 13 grams of ADDED sugar. 13 has two numbers, so it's double digits! That's where we practice moderation.",
@@ -1886,8 +1889,9 @@ const TEXT = {
       srDone: "¡Muy bien! ¿Qué tienen en común las comidas con azúcar natural? ¡Todas son frutas enteras! Las frutas son comidas SIGUE que podemos comer todos los días.",
       lbTitle: "Detective del azúcar escondido",
       lbSay: "¡Los azúcares añadidos son muy buenos para esconderse! Vamos a encontrarlos en la etiqueta. ¡Toca la línea de Azúcares añadidos!",
-      lbFound: "¡La encontraste! Los azúcares totales incluyen el azúcar natural Y el añadido. Azúcares añadidos está justo abajo. ¿Cuál tiene azúcar añadido escondido?",
-      lbAsk: "Mira la línea de Azúcares añadidos. ¿Cuál tiene azúcar añadido escondido?",
+      lbFound: "¡La encontraste! Los azúcares totales incluyen el azúcar natural Y el añadido. Azúcares añadidos está justo abajo.",
+      lbQ: "¿Cuál tiene azúcar añadido escondido?",
+      lbAsk: "Mira la línea de Azúcares añadidos en las dos etiquetas.",
       lbRound: "Ronda {n} de 3",
       lbFacts: "Información nutricional", lbTotal: "Azúcares totales {g} g", lbAdded: "Azúcares añadidos {g} g",
       lbRight: [ "¡Te encontré! El yogur de fresa tiene 13 gramos de azúcar AÑADIDO. El 13 tiene dos números: ¡es de dos dígitos! Ahí practicamos la moderación.",
@@ -3460,8 +3464,9 @@ const TEXT = {
       "srDone": "Bravo ! Qu'est-ce que tous les aliments au sucre naturel ont en commun ? Ce sont tous des fruits entiers ! Les fruits sont des aliments VAS-Y qu'on peut manger tous les jours.",
       "lbTitle": "Détective du sucre caché",
       "lbSay": "Les sucres ajoutés sont très forts pour se cacher ! Trouvons-les sur l'étiquette. Touche la ligne Sucres ajoutés !",
-      "lbFound": "Tu l'as trouvée ! Les sucres comprennent les sucres naturels ET ajoutés. Sucres ajoutés est juste en dessous. Lequel a du sucre ajouté caché ?",
-      "lbAsk": "Regarde la ligne Sucres ajoutés. Lequel a du sucre ajouté caché ?",
+      "lbFound": "Tu l'as trouvée ! Les sucres comprennent les sucres naturels ET ajoutés. Sucres ajoutés est juste en dessous.",
+      "lbQ": "Lequel a du sucre ajouté caché ?",
+      "lbAsk": "Regarde la ligne Sucres ajoutés sur les deux étiquettes.",
       "lbRound": "Manche {n} sur 3",
       "lbFacts": "Valeur nutritive",
       "lbTotal": "Sucres {g} g",
@@ -8099,19 +8104,21 @@ const W5_STAGES = {
     const r = W5.lbRound, done = r >= LB_ROUNDS.length;
     const findLine = !done && r === 0 && !W5.lbFound;
     const line = W5.lastLine || (done ? w5t("lbDone") : findLine ? w5t("lbSay") : r === 0 ? w5t("lbFound") : w5t("lbAsk"));
+    const ask = !done && !findLine;   // v0.67: the question banner shows whenever there are two foods to pick from
     let cards = "";
     // v0.55 (Mr. Mushroom): finding the Added Sugars line uses ONLY the strawberry yogurt (centered); the plain one comes after
     if (!done) W5.lbOrder[r].forEach((k, pos) => {
       if (findLine && !(LB_ROUNDS[r][k][2] > 0)) return;
       const [food, total, added] = LB_ROUNDS[r][k], x = findLine ? 500 : 300 + pos * 410, right = W5.lbShowing && added > 0;
-      cards += `<button class="tile" data-act="pick" data-arg="${k}" aria-label="${esc(w5t("names")[food])}" style="left:${x}px;top:170px;width:370px;height:440px;gap:6px;${right ? `border:6px solid ${INK};` : ""}${findLine || W5.lbShowing ? "pointer-events:none;" : ""}">
+      cards += `<button class="tile" data-act="pick" data-arg="${k}" aria-label="${esc(w5t("names")[food])}" style="left:${x}px;top:${ask ? 224 : 170}px;width:370px;height:${ask ? 392 : 440}px;gap:6px;${right ? `border:6px solid ${INK};` : ""}${findLine || W5.lbShowing ? "pointer-events:none;" : ""}">
           <span style="font-size:26px;font-weight:700">${esc(w5t("names")[food])}</span>${art5(food, 110)}${nutLabel(total, added, !findLine)}${right ? checkBadge : ""}</button>`;
       if (findLine) cards += `<button class="btn" data-act="line" aria-label="${esc(w5t("lbAdded").replace("{g}", added))}" style="left:${x + 46}px;top:${413}px;width:290px;height:64px;padding:0;background:transparent;border:0;box-shadow:none"><span style="width:100%;height:49px;box-sizing:border-box;border:4px dashed ${ADD_BERRY};border-radius:26px"></span></button>`;
     });
     return {
-      say: line,
-      html: `${title5("lbTitle")}${cards}
-        ${done ? svgLayer(`<g transform="translate(560,330) scale(1.4)">${W5_ART.yogurtS}</g><g transform="translate(800,330) scale(1.4)">${W5_ART.sports}</g>`) : `<div class="btn" style="left:1140px;top:170px;height:52px;font-size:22px;pointer-events:none;box-shadow:none;background:#fff">${esc(w5t("lbRound").replace("{n}", r + 1))}</div>`}
+      say: ask && !W5.lbShowing ? w5t("lbQ") + " " + line : line,
+      html: `${title5("lbTitle", ask ? 104 : 108)}${cards}
+        ${ask ? `<div id="lbQ" style="position:absolute;left:0;right:0;top:155px;text-align:center;pointer-events:none"><span style="display:inline-block;padding:9px 34px 11px;background:var(--orange);color:#fff;border:3px solid ${INK};border-radius:40px;font-size:30px;font-weight:700;line-height:1.1">${esc(w5t("lbQ"))}</span></div>` : ""}
+        ${done ? svgLayer(`<g transform="translate(560,330) scale(1.4)">${W5_ART.yogurtS}</g><g transform="translate(800,330) scale(1.4)">${W5_ART.sports}</g>`) : `<div class="btn" style="left:1140px;top:${ask ? 224 : 170}px;height:52px;font-size:22px;pointer-events:none;box-shadow:none;background:#fff">${esc(w5t("lbRound").replace("{n}", r + 1))}</div>`}
         ${w1Chris(done || W5.lbShowing ? "cheer" : findLine || W5.lbFirstTry ? "sneaky" : "think", 40, 400, 220)}
         ${w1Bubble(line, done ? 300 : 230, done ? 520 : 628, done ? 700 : 900, "tail-none")}
         ${done ? nextBtn(w5t("next"), 1060, 640) : ""}`,
