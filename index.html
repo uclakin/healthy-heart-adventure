@@ -7,6 +7,8 @@
 
   VERSION LOG (newest first)
   ---------------------------------------------------------------
+  v0.66 2026-12-29  Credits (Mr. Mushroom): when the credits reach the end, the Play/Pause button turns into "Restart",
+                    which jumps back to the top and rolls the credits again (credRoll.ended, credBtn).
   v0.65 2026-12-29  "You did it!" pages (Mr. Mushroom):
                     - One big "Next" button in the middle (goes to the map, like the old Map button), with smaller
                       "Play again" and "I'm done" buttons under it, on all 7 worlds (endBtns).
@@ -628,7 +630,7 @@ const SETTINGS = {
   IDLE_MINUTES: 5,
 
   // Survey/version tags that get attached to every saved result.
-  GAME_VERSION: "0.65",
+  GAME_VERSION: "0.66",
   // CREDITS: the translation reviewers' names go between the quotes. Empty = no Translations section
   // (v0.60: Claude's help with the translations is named in the "AI Assistance" note at the end of the credits).
   CREDITS_TRANSLATORS: "",
@@ -657,7 +659,7 @@ const TEXT = {
     credHTranslate: "Spanish and French Translations",
     credHFont: "Font", credFontBy: "Fredoka (SIL Open Font License)",
     credHThanks: "Special Thanks", credThanksBy: "Our partner teachers and schools",
-    credEnd: "Thank you for playing!", credPlay: "Play", credPause: "Pause",
+    credEnd: "Thank you for playing!", credPlay: "Play", credPause: "Pause", credRestart: "Restart",
     credPrivacy: "This game never asks for kids' names.",
     credNote: "This is an educational game. It is not official advice from a dietitian or a doctor.",
     credMore: "Learn more about our program: www.kidsinnutrition.org/nutrition-curriculum",
@@ -1352,7 +1354,7 @@ const TEXT = {
     credHTranslate: "Traducciones al español y al francés",
     credHFont: "Letra", credFontBy: "Fredoka (SIL Open Font License)",
     credHThanks: "Gracias especiales", credThanksBy: "A nuestras maestras, maestros y escuelas",
-    credEnd: "¡Gracias por jugar!", credPlay: "Seguir", credPause: "Pausa",
+    credEnd: "¡Gracias por jugar!", credPlay: "Seguir", credPause: "Pausa", credRestart: "Reiniciar",
     credPrivacy: "Este juego nunca pide el nombre de los niños.",
     credNote: "Este es un juego educativo. No es un consejo oficial de un nutriólogo ni de un médico.",
     credMore: "Conoce más sobre nuestro programa: www.kidsinnutrition.org/nutrition-curriculum",
@@ -2048,7 +2050,7 @@ const TEXT = {
     "credHTranslate": "Traductions en espagnol et en français",
     "credHFont": "Police", "credFontBy": "Fredoka (SIL Open Font License)",
     "credHThanks": "Remerciements", "credThanksBy": "Nos enseignants et nos écoles partenaires",
-    "credEnd": "Merci d'avoir joué !", "credPlay": "Lecture", "credPause": "Pause",
+    "credEnd": "Merci d'avoir joué !", "credPlay": "Lecture", "credPause": "Pause", "credRestart": "Recommencer",
     "credPrivacy": "Ce jeu ne demande jamais le nom des enfants.",
     "credNote": "Ceci est un jeu éducatif. Ce n'est pas un conseil officiel d'un diététicien ou d'un médecin.",
     "credMore": "Pour en savoir plus sur notre programme : www.kidsinnutrition.org/nutrition-curriculum",
@@ -5285,16 +5287,18 @@ function creditsOverlay() {
       -webkit-mask-image:linear-gradient(transparent 0,#000 60px,#000 460px,transparent 520px);mask-image:linear-gradient(transparent 0,#000 60px,#000 460px,transparent 520px)">${roll}</div>
     <button class="btn" data-act="pause" id="credPauseBtn" style="left:400px;top:664px;width:200px;height:70px;font-size:26px;background:#fff">${esc(t("credPause"))}</button>
     <button class="btn green" data-act="back" style="left:766px;top:664px;width:200px;height:70px;font-size:30px">${esc(t("back"))}</button>`,
-    { back: () => { credRoll = null; settingsOverlay(); }, pause: () => { if (!credRoll) return; credRoll.paused = !credRoll.paused; credRoll.last = 0; credBtn(); } }, t("credTitle"));
+    { back: () => { credRoll = null; settingsOverlay(); }, pause: () => { const r = credRoll; if (!r) return; if (r.ended) { r.ended = false; r.paused = false; r.pos = 0; r.el.scrollTop = 0; r.waitUntil = performance.now() + 1500; } else r.paused = !r.paused; r.last = 0; credBtn(); } }, t("credTitle"));
   const el = document.getElementById("credWin");
-  credRoll = { el, paused: false, waitUntil: performance.now() + 2500, last: 0, pos: 0 };
+  credRoll = { el, paused: false, ended: false, waitUntil: performance.now() + 2500, last: 0, pos: 0 };
   // the reader takes over: wait, then roll on from where they left it
   const takeOver = () => { if (credRoll) { credRoll.waitUntil = performance.now() + 3000; credRoll.last = 0; } };
   ["wheel", "pointerdown", "touchstart", "keydown"].forEach(ev => el.addEventListener(ev, takeOver, { passive: true }));
-  el.addEventListener("scroll", () => { if (credRoll && Math.abs(el.scrollTop - credRoll.pos) > 2) { credRoll.pos = el.scrollTop; takeOver(); } }, { passive: true });
+  el.addEventListener("scroll", () => { const r = credRoll; if (r && Math.abs(el.scrollTop - r.pos) > 2) { r.pos = el.scrollTop; takeOver();
+    if (r.ended && r.pos < el.scrollHeight - el.clientHeight - 4) { r.ended = false; credBtn(); } } }, { passive: true });
   requestAnimationFrame(credStep);
 }
-function credBtn() { const b = document.getElementById("credPauseBtn"); if (b && credRoll) b.textContent = t(credRoll.paused ? "credPlay" : "credPause"); }
+// Button words: "Restart" once the credits have reached the end, else "Play" (paused) or "Pause" (rolling).
+function credBtn() { const b = document.getElementById("credPauseBtn"), r = credRoll; if (b && r) b.textContent = t(r.ended ? "credRestart" : r.paused ? "credPlay" : "credPause"); }
 // One small scroll step per frame (about 38 pixels a second). Stops when the window closes or the end is reached.
 function credStep(now) {
   const r = credRoll;
@@ -5304,7 +5308,7 @@ function credStep(now) {
       const end = r.el.scrollHeight - r.el.clientHeight;
       r.pos = Math.min(end, r.pos + (now - r.last) * .038);
       r.el.scrollTop = r.pos;
-      if (r.pos >= end) { r.paused = true; credBtn(); }
+      if (r.pos >= end) { r.paused = true; r.ended = true; credBtn(); }
     }
     r.last = now;
   } else r.last = 0;
