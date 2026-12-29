@@ -7,6 +7,15 @@
 
   VERSION LOG (newest first)
   ---------------------------------------------------------------
+  v0.65 2026-12-29  "You did it!" pages (Mr. Mushroom):
+                    - One big "Next" button in the middle (goes to the map, like the old Map button), with smaller
+                      "Play again" and "I'm done" buttons under it, on all 7 worlds (endBtns).
+                    - Worlds 1-4 show the real Healthy Heart Tree (same as the map); the new symbol pops onto its spot
+                      instead of floating beside the tree (endTree). World 1's line sits between the plate and tree.
+                    - The fruits-and-veggies plate is neat: strawberry, banana and broccoli inside the green half,
+                      with the same rim on both halves (endPlate, shared by Worlds 2-4).
+                    - World 1 has a challenge too, from the Lesson 1 plan: count your cups of water, at least 5 a day.
+                    - New jokes: World 1 (ocean waves), World 2 (sad strawberry), World 4 (fish in schools) and World 6 (orange out of juice), in English, Spanish and French.
   v0.64 2026-12-29  Mr. Mushroom's list from the full review:
                     - No taps for 5 minutes (SETTINGS.IDLE_MINUTES) goes back to "Tap your number", so the next child
                       can't play as the last one. Not in demo.
@@ -619,7 +628,7 @@ const SETTINGS = {
   IDLE_MINUTES: 5,
 
   // Survey/version tags that get attached to every saved result.
-  GAME_VERSION: "0.64",
+  GAME_VERSION: "0.65",
   // CREDITS: the translation reviewers' names go between the quotes. Empty = no Translations section
   // (v0.60: Claude's help with the translations is named in the "AI Assistance" note at the end of the credits).
   CREDITS_TRANSLATORS: "",
@@ -806,7 +815,8 @@ const TEXT = {
       youDidIt: "You did it!",
       strongSmart: "Strong and Smart with a Healthy Heart!",
       reward: "A water drop for your Healthy Heart Tree, and a glass of water for your plate!",
-      joke: "What kind of water can never freeze? Hot water!",
+      joke: "What did the ocean say to the beach? Nothing, it just waved!",
+      challenge: "Your challenge: count how many cups of water you drink every day this week. Aim for at least 5!",
       map: "Map", playAgain: "Play again", goMap: "Go to map",
     },
     // ---- World 2: Rainbow Garden (Lesson 2: fruits & vegetables) ----
@@ -876,7 +886,7 @@ const TEXT = {
       reward: "A fruit and a veggie for your Healthy Heart Tree, and fruits and veggies for your plate!",
       halfPlate: "Half of your plate can be fruits and veggies!",
       challenge: "Your challenge: eat a fruit or veggie of every color this week!",
-      joke: "What did the green grape say to the purple grape? Breathe! Breathe!",
+      joke: "What do you call a sad strawberry? A blueberry!",
       map: "Map", playAgain: "Play again", goMap: "Go to map",
     },
     // ---- World 3: Whole Grain Fields (Lesson 3: grains & proteins) ----
@@ -1050,7 +1060,7 @@ const TEXT = {
       balanced: "Balanced!",
       plateLine: "Our plate is complete and balanced!",
       challenge: "Your challenge: make at least one balanced meal this week with all 4 food groups: fruits, veggies, protein, and grains!",
-      joke: "Why did the tomato turn red? It saw the salad dressing!",
+      joke: "Why did the orange stop rolling? It ran out of juice!",
       map: "Map", playAgain: "Play again",
     },
     // ---- World 7: Healthy Heart Summit (Lesson 7: Nutrition Wrap-Up) ----
@@ -1325,7 +1335,7 @@ const TEXT = {
       heartHealthy: "Healthy fats for a healthy heart!",
       plateLine: "A little healthy oil helps make a balanced plate!",
       challenge: "Your challenge: try a new whole food GO food this week, like fish, olives, avocado, nuts, or seeds!",
-      joke: "What did the nut say when it sneezed? Cashew!",
+      joke: "Why are fish so smart? Because they live in schools!",
       map: "Map", playAgain: "Play again", goMap: "Go to map",
     },
   },
@@ -1499,7 +1509,8 @@ const TEXT = {
       youDidIt: "¡Lo lograste!",
       strongSmart: "¡Fuertes e inteligentes con un corazón sano!",
       reward: "¡Una gota de agua para tu Árbol del Corazón Sano y un vaso de agua para tu plato!",
-      joke: "¿Qué tipo de agua nunca se puede congelar? ¡El agua caliente!",
+      joke: "¿Qué le dijo el mar a la playa? ¡Nada, solo la saludó con una ola!",
+      challenge: "Tu reto: cuenta cuántos vasos de agua tomas cada día esta semana. ¡Intenta tomar por lo menos 5!",
       map: "Mapa", playAgain: "Jugar otra vez", goMap: "Ir al mapa",
     },
     // ---- Mundo 2: Jardín Arcoíris (Lección 2: frutas y verduras) ----
@@ -1569,7 +1580,7 @@ const TEXT = {
       reward: "¡Una fruta y una verdura para tu Árbol del Corazón Sano, y frutas y verduras para tu plato!",
       halfPlate: "¡La mitad de tu plato puede ser frutas y verduras!",
       challenge: "Tu reto: ¡come una fruta o verdura de cada color esta semana!",
-      joke: "¿Qué le dijo una uva verde a una uva morada? ¡Respira, respira!",
+      joke: "¿Cuál es la fruta más paciente? ¡La pera, porque siempre espera!",
       map: "Mapa", playAgain: "Jugar otra vez", goMap: "Ir al mapa",
     },
     // ---- Mundo 3: Campos de Granos Integrales (Lección 3: granos y proteínas) ----
@@ -1743,7 +1754,7 @@ const TEXT = {
       balanced: "¡Balanceado!",
       plateLine: "¡Nuestro plato está completo y balanceado!",
       challenge: "Tu reto: ¡prepara por lo menos una comida balanceada esta semana con los 4 grupos: frutas, verduras, proteína y granos!",
-      joke: "¿Por qué el tomate se puso rojo? ¡Porque vio a la lechuga sin aderezo!",
+      joke: "¿Por qué la naranja dejó de rodar? ¡Porque se quedó sin jugo!",
       map: "Mapa", playAgain: "Jugar otra vez",
     },
     // ---- Mundo 7: Cumbre del Corazón Sano (Lección 7: repaso de nutrición) ----
@@ -2018,7 +2029,7 @@ const TEXT = {
       heartHealthy: "¡Grasas sanas para un corazón sano!",
       plateLine: "¡Un poquito de aceite sano ayuda a tener un plato balanceado!",
       challenge: "Tu reto: ¡prueba una comida SIGUE nueva esta semana, como pescado, aceitunas, aguacate, nueces o semillas!",
-      joke: "¿Qué le dijo el aguacate al pan tostado? ¡Juntos somos el mejor desayuno!",
+      joke: "¿Qué le dijo un pez a otro pez? ¡Nada!",
       map: "Mapa", playAgain: "Jugar otra vez", goMap: "Ir al mapa",
     },
   },
@@ -2348,7 +2359,8 @@ const TEXT = {
       "youDidIt": "Tu as réussi !",
       "strongSmart": "Fort et futé, avec un cœur en santé !",
       "reward": "Une goutte d'eau pour ton Arbre du cœur en santé, et un verre d'eau pour ton assiette !",
-      "joke": "Quelle eau ne peut jamais geler ? L'eau chaude !",
+      "joke": "Qu'est-ce que la mer a dit à la plage ? Rien, elle lui a juste fait coucou avec une vague !",
+      "challenge": "Ton défi : compte combien de verres d'eau tu bois chaque jour cette semaine. Essaie d'en boire au moins 5 !",
       "map": "Carte",
       "playAgain": "Rejouer",
       "goMap": "Aller à la carte"
@@ -2526,7 +2538,7 @@ const TEXT = {
       "reward": "Un fruit et un légume pour ton Arbre du cœur en santé, et des fruits et des légumes pour ton assiette !",
       "halfPlate": "La moitié de ton assiette peut être des fruits et des légumes !",
       "challenge": "Ton défi : mange un fruit ou un légume de chaque couleur cette semaine !",
-      "joke": "Qu'est-ce que le raisin vert a dit au raisin violet ? Respire ! Respire !",
+      "joke": "Pourquoi le citron est-il toujours pressé ? Parce qu'on le presse tout le temps !",
       "map": "Carte",
       "playAgain": "Rejouer",
       "goMap": "Aller à la carte"
@@ -3041,7 +3053,7 @@ const TEXT = {
       "balanced": "Équilibrée !",
       "plateLine": "Notre assiette est complète et équilibrée !",
       "challenge": "Ton défi : prépare au moins un repas équilibré cette semaine avec les 4 groupes d'aliments : fruits, légumes, protéines et grains !",
-      "joke": "Pourquoi la tomate est devenue rouge ? Elle a vu la salade se déshabiller !",
+      "joke": "Pourquoi l'orange s'est arrêtée de rouler ? Elle n'avait plus de jus !",
       "map": "Carte",
       "playAgain": "Rejouer"
     },
@@ -3816,7 +3828,7 @@ const TEXT = {
       "heartHealthy": "De bons gras pour un cœur en santé !",
       "plateLine": "Un peu de bonne huile aide à faire une assiette équilibrée !",
       "challenge": "Ton défi : goûte un nouvel aliment entier VAS-Y cette semaine, comme du poisson, des olives, de l'avocat, des noix ou des graines !",
-      "joke": "Pourquoi l'avocat est-il toujours calme ? Parce qu'il a un bon noyau !",
+      "joke": "Pourquoi les poissons n'aiment pas le tennis ? Parce qu'ils ont peur du filet !",
       "map": "Carte",
       "playAgain": "Rejouer",
       "goMap": "Aller à la carte"
@@ -5155,9 +5167,22 @@ function treeTipShow(i, how) {
 // "I'm done" (in the gear menu since v0.34): the student signs off and the next kid picks their number.
 // The buttons at the bottom of every world's "You did it!" page. "I'm done" signs the child off (v0.64).
 function endBtns(color) {
-  return `<button class="btn ${color}" data-act="map" style="left:340px;top:622px;width:180px;height:80px;font-size:32px">${esc(w1t("map"))}</button>
-        <button class="btn" data-act="again" style="left:536px;top:622px;width:260px;height:80px;font-size:28px">↻ ${esc(w1t("playAgain"))}</button>
-        <button class="btn" data-act="imDone" style="left:812px;top:622px;width:260px;height:80px;font-size:32px;background:#BDE8FA">👋 ${esc(t("imDone"))}</button>`;
+  return `<button class="btn ${color}" data-act="map" style="left:523px;top:592px;width:320px;height:80px;font-size:36px">${esc(w1t("next"))}</button>
+        <button class="btn" data-act="again" style="left:448px;top:682px;width:228px;height:60px;font-size:23px">↻ ${esc(w1t("playAgain"))}</button>
+        <button class="btn" data-act="imDone" style="left:690px;top:682px;width:228px;height:60px;font-size:23px;background:#BDE8FA">👋 ${esc(t("imDone"))}</button>`;
+}
+// Everything on a "You did it!" page except the notebook, buttons, Chris and the joke sits 30px higher (v0.65),
+// so the big Next button and the two small buttons fit under it.
+const END_UP = `<div style="position:absolute;left:0;top:-30px;width:1366px;height:768px;pointer-events:none">`;
+// The Healthy Heart Tree on Worlds 1-4's "You did it!" page: the same tree as the map; world w's symbol pops onto its spot.
+function endTree(w) { const set = treeWorlds(w); set.add(w); return `<g transform="translate(985,450) scale(.62)">${heartTreeFor(set, w)}</g>`; }
+// The plate on Worlds 2-4's "You did it!" page: fruits & veggies on the left half; with grains = true, bread and an egg on the right.
+function endPlate(grains) {
+  return `<g transform="translate(420,460)"><circle r="66" fill="#fff" stroke="${INK}" stroke-width="3"/>
+    <path d="M0,-54 A54,54 0 0 0 0,54Z" fill="#DDEFC4" stroke="${INK}" stroke-width="2.5"/>
+    <path d="M0,-54 A54,54 0 0 1 0,54Z" fill="${grains ? "#F1DEC2" : "#fff"}" stroke="${INK}" stroke-width="2.5"/><path d="M0,-66 V66" stroke="${INK}" stroke-width="3.5"/>
+    <g transform="translate(-22,-30) scale(.3)">${foodArt("strawberry")}</g><g transform="translate(-31,0) scale(.27)">${foodArt("banana")}</g><g transform="translate(-22,30) scale(.3)">${foodArt("broccoli")}</g>
+    ${grains ? `<g transform="translate(24,-20) scale(.34)">${W3_ART.breadW}</g><g transform="translate(26,22) scale(.32)">${foodArt("egg")}</g>` : ""}</g>`;
 }
 /* Shared Chromebooks (Mr. Mushroom, v0.64): after SETTINGS.IDLE_MINUTES with no taps, keys, or mouse moves, the game goes
    back to "Tap your number", so the next child can't play as the last one. Everything finished is already saved.
@@ -5872,18 +5897,17 @@ const W1_STAGES = {
   end: () => {
     const stars = W1.quizStars || 1;
     return {
-      say: w1t("youDidIt") + " " + w1t("strongSmart") + " " + w1t("reward"),
-      html: `${notebookDiv(250, 120, 866, 600)}
-        <div class="h1" style="top:160px;font-size:64px">${esc(w1t("youDidIt"))}</div>
+      say: w1t("youDidIt") + " " + w1t("strongSmart") + " " + w1t("reward") + " " + w1t("challenge"),
+      html: `${notebookDiv(250, 120, 866, 630)}
+        <div class="h1" style="top:136px;font-size:58px">${esc(w1t("youDidIt"))}</div>${END_UP}
         <svg style="position:absolute;left:250px;top:120px;pointer-events:none" width="866" height="600" viewBox="250 120 866 600">
           ${starPath(560, 320, 52, stars >= 1)}${starPath(683, 300, 64, stars >= 2)}${starPath(806, 320, 52, stars >= 3)}
-          <g class="fly-tree" transform="translate(683,440)">${DROP}</g>
-          <g transform="translate(980,450)"><circle r="52" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="-34" cy="12" r="34" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="16" r="32" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><path d="M0,30 C-10,20 -22,26 -18,36 C-15,44 0,52 0,52 C0,52 15,44 18,36 C22,26 10,20 0,30Z" fill="#E98AA6" stroke="${INK}" stroke-width="2.5"/><rect x="-8" y="50" width="16" height="40" fill="#8A5A2B" stroke="${INK}" stroke-width="3"/>
-            <g transform="translate(-30,-20) scale(.4)">${DROP}</g></g>
+          ${endTree(1)}
           <g transform="translate(400,470)"><circle r="56" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M0,-44 V44 M-44,0 H44" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 5"/>
             ${cupSvg(-110, -40, 40, 56, .85)}</g>
         </svg>
-        <div style="position:absolute;left:330px;top:560px;width:700px;text-align:center;font-size:26px;font-weight:600;color:${BROWN}">${esc(w1t("strongSmart"))}</div>
+        <div style="position:absolute;left:500px;top:450px;width:370px;text-align:center;font-size:28px;font-weight:700;color:${BROWN}">${esc(w1t("strongSmart"))}</div>
+        <div style="position:absolute;left:330px;top:556px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w1t("challenge"))}</div></div>
         ${endBtns("orange")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w1t("joke"), 20, 150, 300)}`,
@@ -6388,18 +6412,15 @@ const W2_STAGES = {
     const stars = W2.quizStars || 1;
     return {
       say: w2t("youDidIt") + " " + w2t("strongSmart") + " " + w2t("reward") + " " + w2t("halfPlate") + " " + w2t("challenge"),
-      html: `${notebookDiv(250, 120, 866, 600)}
-        <div class="h1" style="top:160px;font-size:64px">${esc(w2t("youDidIt"))}</div>
+      html: `${notebookDiv(250, 120, 866, 630)}
+        <div class="h1" style="top:136px;font-size:58px">${esc(w2t("youDidIt"))}</div>${END_UP}
         <svg style="position:absolute;left:250px;top:120px;pointer-events:none" width="866" height="600" viewBox="250 120 866 600">
           ${starPath(560, 320, 52, stars >= 1)}${starPath(683, 300, 64, stars >= 2)}${starPath(806, 320, 52, stars >= 3)}
-          <g class="fly-tree" transform="translate(905,392)">${SYMBOLS[1]}</g>
-          <g transform="translate(980,450)"><circle r="52" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="-34" cy="12" r="34" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="16" r="32" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><path d="M0,30 C-10,20 -22,26 -18,36 C-15,44 0,52 0,52 C0,52 15,44 18,36 C22,26 10,20 0,30Z" fill="#E98AA6" stroke="${INK}" stroke-width="2.5"/><rect x="-8" y="50" width="16" height="40" fill="#8A5A2B" stroke="${INK}" stroke-width="3"/>
-            <g transform="translate(-30,-20) scale(.4)">${DROP}</g><g transform="translate(26,-26) scale(.4)">${SYMBOLS[1]}</g></g>
-          <g transform="translate(420,460)"><circle r="66" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M0,-54 A54,54 0 0 0 0,54Z" fill="#DDEFC4" stroke="${INK}" stroke-width="2.5"/><path d="M0,-66 V66" stroke="${INK}" stroke-width="3.5"/>
-            <g transform="translate(-28,-22) scale(.32)">${foodArt("strawberry")}</g><g transform="translate(-26,20) scale(.32)">${foodArt("broccoli")}</g><g transform="translate(-48,0) scale(.26)">${foodArt("banana")}</g></g>
+          ${endTree(2)}
+          ${endPlate(false)}
         </svg>
         <div style="position:absolute;left:520px;top:450px;width:340px;text-align:left;font-size:24px;font-weight:600;color:${BROWN}">${esc(w2t("halfPlate"))}</div>
-        <div style="position:absolute;left:330px;top:560px;width:700px;text-align:center;font-size:24px;font-weight:600;color:${BROWN}">${esc(w2t("challenge"))}</div>
+        <div style="position:absolute;left:330px;top:560px;width:700px;text-align:center;font-size:24px;font-weight:600;color:${BROWN}">${esc(w2t("challenge"))}</div></div>
         ${endBtns("orange")}
         ${w1Chris("chop", 40, 400, 290)}
         ${w1Bubble(w2t("joke"), 20, 150, 300)}`,
@@ -7112,19 +7133,15 @@ const W3_STAGES = {
     const stars = W3.quizStars || 1;
     return {
       say: w3t("youDidIt") + " " + w3t("strongSmart"),
-      html: `${notebookDiv(250, 120, 866, 600)}
-        <div class="h1" style="top:160px;font-size:64px">${esc(w3t("youDidIt"))}</div>
+      html: `${notebookDiv(250, 120, 866, 630)}
+        <div class="h1" style="top:136px;font-size:58px">${esc(w3t("youDidIt"))}</div>${END_UP}
         <svg style="position:absolute;left:250px;top:120px;pointer-events:none" width="866" height="600" viewBox="250 120 866 600">
           ${starPath(560, 320, 52, stars >= 1)}${starPath(683, 300, 64, stars >= 2)}${starPath(806, 320, 52, stars >= 3)}
-          <g class="fly-tree" transform="translate(905,392)">${SYMBOLS[2]}</g>
-          <g transform="translate(980,450)"><circle r="52" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="-34" cy="12" r="34" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="16" r="32" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><path d="M0,30 C-10,20 -22,26 -18,36 C-15,44 0,52 0,52 C0,52 15,44 18,36 C22,26 10,20 0,30Z" fill="#E98AA6" stroke="${INK}" stroke-width="2.5"/><rect x="-8" y="50" width="16" height="40" fill="#8A5A2B" stroke="${INK}" stroke-width="3"/>
-            <g transform="translate(-30,-20) scale(.4)">${DROP}</g><g transform="translate(26,-26) scale(.4)">${SYMBOLS[1]}</g><g transform="translate(0,-4) scale(.4)">${SYMBOLS[2]}</g></g>
-          <g transform="translate(420,460)"><circle r="66" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M0,-54 A54,54 0 0 0 0,54Z" fill="#DDEFC4" stroke="${INK}" stroke-width="2.5"/><path d="M0,-54 A54,54 0 0 1 0,54Z" fill="#F1DEC2" stroke="${INK}" stroke-width="2.5"/><path d="M0,-66 V66" stroke="${INK}" stroke-width="3.5"/>
-            <g transform="translate(-28,-22) scale(.32)">${foodArt("strawberry")}</g><g transform="translate(-26,20) scale(.32)">${foodArt("broccoli")}</g>
-            <g transform="translate(26,-20) scale(.34)">${W3_ART.breadW}</g><g transform="translate(28,22) scale(.32)">${foodArt("egg")}</g></g>
+          ${endTree(3)}
+          ${endPlate(true)}
         </svg>
         <div style="position:absolute;left:520px;top:440px;width:340px;text-align:left;font-size:24px;font-weight:600;color:${BROWN}">${esc(w3t("halfPlate"))}</div>
-        <div style="position:absolute;left:330px;top:556px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w3t("challenge"))}</div>
+        <div style="position:absolute;left:330px;top:556px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w3t("challenge"))}</div></div>
         ${endBtns("orange")}
         ${w1Chris("chop", 40, 400, 290)}
         ${w1Bubble(w3t("joke"), 20, 150, 300)}`,
@@ -7695,20 +7712,16 @@ const W4_STAGES = {
     const stars = W4.quizStars || 1;
     return {
       say: w4t("youDidIt") + " " + w4t("heartHealthy"),
-      html: `${notebookDiv(250, 120, 866, 600)}
-        <div class="h1" style="top:160px;font-size:64px">${esc(w4t("youDidIt"))}</div>
+      html: `${notebookDiv(250, 120, 866, 630)}
+        <div class="h1" style="top:136px;font-size:58px">${esc(w4t("youDidIt"))}</div>${END_UP}
         <svg style="position:absolute;left:250px;top:120px;pointer-events:none" width="866" height="600" viewBox="250 120 866 600">
           ${starPath(560, 320, 52, stars >= 1)}${starPath(683, 300, 64, stars >= 2)}${starPath(806, 320, 52, stars >= 3)}
-          <g class="fly-tree" transform="translate(905,392)">${SYMBOLS[3]}</g>
-          <g transform="translate(980,450)"><circle r="52" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="-34" cy="12" r="34" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><circle cx="30" cy="16" r="32" fill="#7DB34A" stroke="${INK}" stroke-width="3"/><path d="M0,30 C-10,20 -22,26 -18,36 C-15,44 0,52 0,52 C0,52 15,44 18,36 C22,26 10,20 0,30Z" fill="#E98AA6" stroke="${INK}" stroke-width="2.5"/><rect x="-8" y="50" width="16" height="40" fill="#8A5A2B" stroke="${INK}" stroke-width="3"/>
-            <g transform="translate(-30,-20) scale(.4)">${DROP}</g><g transform="translate(26,-26) scale(.4)">${SYMBOLS[1]}</g><g transform="translate(0,-4) scale(.4)">${SYMBOLS[2]}</g><g transform="translate(-26,14) scale(.4)">${SYMBOLS[3]}</g></g>
-          <g transform="translate(420,460)"><circle r="66" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M0,-54 A54,54 0 0 0 0,54Z" fill="#DDEFC4" stroke="${INK}" stroke-width="2.5"/><path d="M0,-54 A54,54 0 0 1 0,54Z" fill="#F1DEC2" stroke="${INK}" stroke-width="2.5"/><path d="M0,-66 V66" stroke="${INK}" stroke-width="3.5"/>
-            <g transform="translate(-28,-22) scale(.32)">${foodArt("strawberry")}</g><g transform="translate(-26,20) scale(.32)">${foodArt("broccoli")}</g>
-            <g transform="translate(26,-20) scale(.34)">${W3_ART.breadW}</g><g transform="translate(28,22) scale(.32)">${foodArt("egg")}</g>
-            <g class="pop" transform="translate(84,36) scale(.5)">${W4_ART.oil}</g></g>
+          ${endTree(4)}
+          ${endPlate(true)}
+          <g class="pop" transform="translate(504,496) scale(.5)">${W4_ART.oil}</g>
         </svg>
         <div style="position:absolute;left:540px;top:440px;width:330px;text-align:left;font-size:24px;font-weight:600;color:${BROWN}">${esc(w4t("plateLine"))}</div>
-        <div style="position:absolute;left:330px;top:550px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w4t("challenge"))}</div>
+        <div style="position:absolute;left:330px;top:550px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w4t("challenge"))}</div></div>
         ${endBtns("green")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w4t("joke"), 20, 150, 300)}`,
@@ -8344,15 +8357,15 @@ const W5_STAGES = {
     const stars = W5.quizStars || 1;
     return {
       say: w5t("youDidIt") + " " + w5t("sweet"),
-      html: `${notebookDiv(250, 120, 866, 600)}
-        <div class="h1" style="top:160px;font-size:64px">${esc(w5t("youDidIt"))}</div>
+      html: `${notebookDiv(250, 120, 866, 630)}
+        <div class="h1" style="top:136px;font-size:58px">${esc(w5t("youDidIt"))}</div>${END_UP}
         <svg style="position:absolute;left:250px;top:120px;pointer-events:none" width="866" height="600" viewBox="250 120 866 600">
           ${starPath(560, 320, 52, stars >= 1)}${starPath(683, 300, 64, stars >= 2)}${starPath(806, 320, 52, stars >= 3)}
           <g class="pop" transform="translate(470,440) scale(1.3)">${CHERRY}</g>
           <g transform="translate(980,440) scale(.9)">${W5_ART.happyApple}</g>
         </svg>
         <div style="position:absolute;left:560px;top:415px;width:330px;text-align:center;font-size:24px;font-weight:600;color:${BROWN}">${esc(w5t("plateLine"))}</div>
-        <div style="position:absolute;left:330px;top:530px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w5t("challenge"))}</div>
+        <div style="position:absolute;left:330px;top:530px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w5t("challenge"))}</div></div>
         ${endBtns("green")}
         ${w1Chris("dream", 40, 400, 290)}
         ${w1Bubble(w5t("joke"), 20, 150, 300)}`,
@@ -8977,15 +8990,15 @@ const W6_STAGES = {
     const stars = W6.quizStars || 1;
     return {
       say: w6t("youDidIt") + " " + w6t("plateLine"),
-      html: `${notebookDiv(250, 120, 866, 600)}
-        <div class="h1" style="top:160px;font-size:64px;color:${SAGE6}">${esc(w6t("youDidIt"))}</div>
+      html: `${notebookDiv(250, 120, 866, 630)}
+        <div class="h1" style="top:136px;font-size:58px;color:${SAGE6}">${esc(w6t("youDidIt"))}</div>${END_UP}
         <svg style="position:absolute;left:250px;top:120px;pointer-events:none" width="866" height="600" viewBox="250 120 866 600">
           ${starPath(560, 320, 52, stars >= 1)}${starPath(683, 300, 64, stars >= 2)}${starPath(806, 320, 52, stars >= 3)}
           <g class="pop" style="transform-box:fill-box;transform-origin:center">${platePic6("balanced", 440, 430, 70)}</g>
           ${ribbon6(960, 430, .9, w6t("balanced"))}
         </svg>
         <div style="position:absolute;left:530px;top:400px;width:310px;text-align:center;font-size:24px;font-weight:600;color:${BROWN}">${esc(w6t("plateLine"))}</div>
-        <div style="position:absolute;left:330px;top:520px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w6t("challenge"))}</div>
+        <div style="position:absolute;left:330px;top:520px;width:700px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w6t("challenge"))}</div></div>
         ${endBtns("green")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w6t("joke"), 20, 150, 300)}`,
@@ -9350,14 +9363,14 @@ const W7_STAGES = {
     const stars = W7.stars || 1;
     return {
       say: w7t("youDidIt") + " " + w7t("treeLine"),
-      html: `${notebookDiv(250, 120, 866, 600)}
-        <div class="h1" style="top:160px;font-size:64px;color:${ROYAL7}">${esc(w7t("youDidIt"))}</div>
+      html: `${notebookDiv(250, 120, 866, 630)}
+        <div class="h1" style="top:136px;font-size:58px;color:${ROYAL7}">${esc(w7t("youDidIt"))}</div>${END_UP}
         <svg style="position:absolute;left:250px;top:120px;pointer-events:none" width="866" height="600" viewBox="250 120 866 600">
           ${starPath(500, 330, 46, stars >= 1)}${starPath(610, 312, 58, stars >= 2)}${starPath(720, 330, 46, stars >= 3)}
           <g class="pop" style="transform-box:fill-box;transform-origin:center"><g transform="translate(960,380) scale(.72)">${heartTreeFor(new Set([1, 2, 3, 4, 5, 6, 7]), 0)}</g></g>
         </svg>
         <div style="position:absolute;left:330px;top:410px;width:560px;text-align:center;font-size:26px;font-weight:700;color:${BROWN}">${esc(w7t("treeLine"))}</div>
-        <div style="position:absolute;left:330px;top:490px;width:560px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w7t("challenge"))}</div>
+        <div style="position:absolute;left:330px;top:490px;width:560px;text-align:center;font-size:23px;font-weight:600;color:${BROWN}">${esc(w7t("challenge"))}</div></div>
         ${endBtns("green")}
         ${w1Chris("cheer", 40, 400, 290)}
         ${w1Bubble(w7t("joke"), 20, 150, 300)}`,
